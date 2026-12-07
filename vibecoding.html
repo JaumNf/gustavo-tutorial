@@ -122,6 +122,7 @@
 <li><a href="#t-vb-contexto">O arquivo de regras de cada ferramenta</a></li>
 <li><a href="#t-vb-skills">Skills: ensinar uma vez, usar sempre</a></li>
 <li><a href="#t-vb-mcp">MCP: dar mãos para a IA</a></li>
+<li><a href="#t-vb-webmcp">WebMCP: o site do cliente vira ferramenta para o agente</a></li>
 <li><a href="#t-vb-subagentes">Comandos, subagentes e hooks</a></li>
 <li><a href="#t-vb-plano">Modo plano e permissões</a></li>
 </ol>
@@ -157,7 +158,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 27 tópicos</span>
+<span>6 partes · 28 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -421,6 +422,46 @@ claude mcp list</code></pre></div>
 <tr><td>um banco de dados</td><td>consultar tabelas — e, se permitir, alterar</td></tr>
 </tbody></table></div>
 <div class="nota"><strong>Cada servidor é uma porta aberta.</strong> Dê o mínimo de acesso: leitura antes de escrita, banco de teste antes do de produção. E conteúdo que o agente lê por MCP — uma página, uma issue — pode trazer instrução escondida; o agente não deve obedecer texto que veio de fora, e você não deve aprovar ação que não pediu.</div>
+</div>
+</article>
+
+<article class="topico" id="t-vb-webmcp" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>WebMCP: o site do cliente vira ferramenta para o agente</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>O MCP do tópico anterior dá ferramentas para o <em>seu</em> agente. O WebMCP é o caminho inverso: a própria página publica ferramentas para o agente de IA que estiver no navegador do visitante. Hoje, quando um agente tenta agendar uma aula ou buscar um produto num site, ele lê a tela e clica como um robô — e erra com frequência. Com WebMCP, o site entrega um cardápio: cada ferramenta tem nome, descrição e os dados que precisa receber, e o agente só faz o pedido.</p>
+<p>É uma API do Chrome, ainda em <em>origin trial</em> (teste aberto que o site precisa ativar). Há duas formas de montar o cardápio. A declarativa é a mais simples: atributos num <code>&lt;form&gt;</code> que já existe, e o navegador monta sozinho o esquema dos parâmetros a partir dos campos.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div><pre><code>&lt;form toolname="agendar_aula" tooldescription="Agenda uma aula experimental gratuita."&gt;
+  &lt;label&gt;Nome &lt;input name="nome" required&gt;&lt;/label&gt;
+  &lt;label&gt;Modalidade
+    &lt;select name="modalidade" toolparamdescription="Estilo de dança desejado"&gt;
+      &lt;option&gt;Ballet&lt;/option&gt;&lt;option&gt;Jazz&lt;/option&gt;&lt;option&gt;Forró&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/label&gt;
+  &lt;button&gt;Agendar&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+<p>Sem o atributo <code>toolautosubmit</code>, o agente preenche os campos, mas quem clica em "Agendar" é o visitante. É o padrão certo para formulário de contato e agendamento. A forma imperativa registra a ferramenta por JavaScript, com um <code>inputSchema</code> (JSON Schema) e a função que executa — útil para o que não é formulário, como devolver horários ou preços:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div><pre><code>const mc = document.modelContext || navigator.modelContext; // o segundo é o nome antigo
+if (mc) {
+  const ctrl = new AbortController();
+  await mc.registerTool({
+    name: 'buscar_horarios',
+    description: 'Lista os horários de uma modalidade da escola.',
+    inputSchema: {
+      type: 'object',
+      properties: { modalidade: { type: 'string' } },
+      required: ['modalidade']
+    },
+    annotations: { readOnlyHint: true },
+    async execute({ modalidade }) {
+      const r = await fetch(`/api/horarios?m=${encodeURIComponent(modalidade)}`);
+      return JSON.stringify(await r.json());
+    }
+  }, { signal: ctrl.signal });
+  // ctrl.abort() tira a ferramenta do cardápio
+}</code></pre></div>
+<p>As anotações dizem ao agente o peso de cada ferramenta: <code>readOnlyHint</code> (só lê), <code>consequentialHint</code> (ação irreversível ou de alto impacto, e o agente deve pedir confirmação explícita ao visitante) e <code>untrustedContentHint</code> (a resposta traz texto de terceiros, como comentários, que pode esconder instrução para o agente). No CSS, <code>:tool-form-active</code> e <code>:tool-submit-active</code> estilizam o formulário enquanto o agente o usa; no evento <code>submit</code>, <code>event.agentInvoked</code> diz se quem enviou foi um agente.</p>
+<div class="nota nota--alerta"><strong>Experimental, só no Chrome, e mudando a cada versão.</strong> Em dez 2026, <code>navigator.modelContext</code> já foi trocado por <code>document.modelContext</code> e o <code>unregisterTool()</code> saiu, dando lugar ao <code>AbortController</code>. Use sempre a detecção (<code>if (mc)</code>): nos outros navegadores nada acontece e o site segue normal. E confira as atualizações em <a href="https://developer.chrome.com/docs/ai/webmcp/updates" target="_blank" rel="noopener">developer.chrome.com/docs/ai/webmcp</a> antes de usar em cliente.</div>
+<div class="nota"><strong>A ferramenta roda com a sessão do visitante.</strong> As anotações são pedidos ao agente, não garantias: valide tudo no servidor, como em qualquer formulário. Pagamento e exclusão ficam de fora ou levam <code>consequentialHint</code>. Por padrão nenhuma ferramenta fica disponível para outros sites — um iframe só enxerga com <code>allow="tools"</code> e <code>exposedTo</code>. Para o cliente, isso vira argumento: o site fica "pronto para agentes", e é ele quem decide o que o agente pode fazer.</div>
 </div>
 </article>
 
