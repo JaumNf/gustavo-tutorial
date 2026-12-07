@@ -1,4 +1,4 @@
-# Gustavo Tutorial
+# eleva aprender
 
 Material de estudo de desenvolvimento web em português, mais as ferramentas do dia a dia de
 projeto de cliente. HTML, CSS e JavaScript puros — sem framework, sem etapa de build.

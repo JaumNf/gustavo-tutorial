@@ -207,7 +207,7 @@ function aplicarMigalhaJsonLd(html, arquivo) {
 const RODAPE = [
   '<footer class="rodape">',
   '<div class="rodape__interno">',
-  '<p class="rodape__marca"><a href="./">Gustavo Tutorial</a><span>Material de estudo aberto, em português. Feito em HTML, CSS e JavaScript puros.</span></p>',
+  '<p class="rodape__marca"><a href="./">eleva aprender</a><span>A área de estudo da equipe da eleva, em português. Feito em HTML, CSS e JavaScript puros.</span></p>',
   '<nav class="rodape__nav" aria-label="Rodapé">',
   '<a href="estudar.html">Estudar</a>',
   '<a href="ferramentas.html">Trabalhar</a>',

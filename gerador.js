@@ -1,4 +1,4 @@
-/* Gerador de comando — Gustavo Tutorial
+/* Gerador de comando — eleva aprender
    Monta o texto do pedido a partir dos campos e aponta o que está fraco.
    Cada tipo sai de um tópico da trilha "Trabalhando com IA" (ou de Movimento),
    e o link "de onde vem" leva até ele.

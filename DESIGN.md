@@ -1,4 +1,4 @@
-# DESIGN.md — Gustavo Tutorial
+# DESIGN.md — eleva aprender
 
 O sistema visual do site depois do redesenho de setembro de 2026. As referências foram motion.dev e
 gsap.com: tipografia grande fazendo o papel da imagem, uma cor só, grades de fio fino e movimento que

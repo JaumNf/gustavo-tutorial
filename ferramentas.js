@@ -628,7 +628,7 @@
       var nome = cliente.value.trim() || 'Site', agora = new Date();
       var carimbo = agora.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
       var uid = nome.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + diaIcs(zero);
-      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gustavo Tutorial//Depois de publicar//PT', 'CALSCALE:GREGORIAN'];
+      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//eleva aprender//Depois de publicar//PT', 'CALSCALE:GREGORIAN'];
       function evento(id, dia, titulo, texto, regra) {
         L.push('BEGIN:VEVENT', 'UID:' + uid + '-' + id + '@gustavo-tutorial', 'DTSTAMP:' + carimbo,
                'DTSTART;VALUE=DATE:' + diaIcs(dia), 'DTEND;VALUE=DATE:' + diaIcs(somar(dia, 1)));
@@ -1978,7 +1978,7 @@
         while (n.length < 26) n += ' ';
         L.push(n + valor + ';' + (nota ? '   /* ' + nota + ' */' : ''));
       };
-      L.push('/* tokens.css — gerado na ferramenta Design system (Gustavo Tutorial) */');
+      L.push('/* tokens.css — gerado na ferramenta Design system (eleva aprender) */');
       L.push(':root {');
       L.push('  /* ===== 1 · primitivos: os ingredientes. Nunca use direto na página. ===== */');
       Object.keys(s.prim).forEach(function (k) { col('--p-' + k, s.prim[k]); });

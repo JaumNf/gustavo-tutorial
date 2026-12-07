@@ -1,9 +1,17 @@
-# Gustavo Tutorial
+# eleva aprender
 
 Material de estudo de desenvolvimento web em português, escrito por Gustavo (Campo Grande, MS),
 mais as ferramentas que ele usa durante o trabalho de cliente.
 
-No ar em https://gustavo-tutorial.vercel.app/ — GitHub ligado à Vercel, cada push republica.
+Desde 7 dez 2026 chama-se **eleva aprender** (antes, Gustavo Tutorial) e é a área de estudo da eleva,
+a empresa de sites do Gustavo. A equipe acessa em https://elevacode.vercel.app/adm, com login: o site da
+eleva (repositório JaumNf/eleva-site) confere a sessão e busca estas páginas no projeto `gustavo-tutorial`
+da Vercel. O endereço https://gustavo-tutorial.vercel.app/ ficou trancado pela Vercel Authentication e só
+o site da eleva entra, com a chave de passagem. GitHub ligado à Vercel: cada push republica.
+
+Consequências de morar no `/adm`: links absolutos (`href="/..."`, `fetch('/...')`) são reescritos pelo
+proxy da eleva para `/adm/...`, e links relativos funcionam como antes; o conteúdo não é indexado pelo
+Google (o proxy manda `noindex`). Prefira links relativos em página nova.
 
 **Plano da Vercel:** os termos da Vercel restringem o plano gratuito (Hobby) a uso pessoal e não comercial,
 e contam como comercial anunciar a venda de produto ou serviço. Hoje o site é material aberto, sem venda.
