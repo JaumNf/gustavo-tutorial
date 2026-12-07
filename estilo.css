@@ -29,7 +29,7 @@
 
     --radius: 3px;
     --font-display: 'Sora', 'Helvetica Neue', Arial, sans-serif;
-    --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-body: 'Sora', 'Helvetica Neue', Arial, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   }
 
@@ -95,8 +95,8 @@
     background: var(--ground);
     color: var(--ink);
     font-family: var(--font-body);
-    font-size: 17px;
-    line-height: 1.62;
+    font-size: 16px;
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -968,7 +968,7 @@
 }
 .hub__ponto { color: var(--hub-teal); }
 .hub__lead {
-  font-family: var(--font-body); font-size: clamp(18px, 1.6vw, 21px); line-height: 1.55;
+  font-family: var(--font-body); font-size: clamp(17px, 1.45vw, 19px); line-height: 1.6;
   color: var(--hub-fraco); max-width: 48ch; margin: 0; text-wrap: pretty;
 }
 
@@ -1075,7 +1075,7 @@
   letter-spacing: -.04em; line-height: .9; margin: 0 0 30px;
 }
 .area__lead {
-  font-family: var(--font-body); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55;
+  font-family: var(--font-body); font-size: clamp(17px, 1.4vw, 19px); line-height: 1.6;
   color: var(--ink-soft); max-width: 52ch; margin: 0;
 }
 .area__meta { margin: 18px 0 0; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }

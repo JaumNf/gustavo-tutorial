@@ -43,7 +43,7 @@ O tema escuro vem de `prefers-color-scheme` e do `data-theme` no `<html>`, que o
 | Papel        | Família               | Onde                                             |
 |--------------|-----------------------|--------------------------------------------------|
 | Display      | Sora                  | títulos, nomes de trilha, botões, menu           |
-| Leitura      | Source Serif 4        | corpo, leads (`.area__lead`, `.hub__lead`)        |
+| Leitura      | Sora                  | corpo, leads (`.area__lead`, `.hub__lead`)        |
 | Dado/código  | JetBrains Mono        | código, `.percurso__num`, `.area__meta`, contagens |
 
 Escala dos títulos grandes, sempre `font-weight: 800`, `letter-spacing: -.04em` (o piso — nunca mais
@@ -65,7 +65,7 @@ fechado que isso):
 
 - **`.cta`** — Bricolage 700 16px, reto, com a cor em `--cta-cor`. O fundo é um `::before` que varre
   com `scaleX`; `.cta--cheio` começa cheio e esvazia no hover. A seta (`.cta__seta`, SVG) anda.
-- **`.area`** — topo das páginas de área: `h1.area__titulo`, `p.area__lead` (serif),
+- **`.area`** — topo das páginas de área: `h1.area__titulo`, `p.area__lead` (Sora),
   `p.area__meta` (mono, "14 trilhas · 106 partes · 510 tópicos"), `.area__acoes` com um `.cta` e um
   `.area__link`.
 - **`.percurso`** — grupos (`.percurso__grupo`, cabeça à esquerda) e `ol.percurso__lista` em grade de
