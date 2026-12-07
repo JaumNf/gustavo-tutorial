@@ -109,6 +109,7 @@
 <li><a href="#t-img-responsiva">srcset e sizes — a imagem certa para cada tela</a></li>
 <li><a href="#t-img-carregamento">Quando carregar — lazy, priority e o pulo do layout</a></li>
 <li><a href="#t-img-picture">&lt;picture&gt; — formato moderno com reserva</a></li>
+<li><a href="#t-img-object-fit">object-fit e object-position — o recorte que não distorce a foto</a></li>
 <li><a href="#t-img-direitos">De onde vem a foto — e o risco real</a></li>
 <li><a href="#t-img-favicon">Favicon e imagem de compartilhamento</a></li>
 </ol>
@@ -119,6 +120,7 @@
 <li><a href="#t-a11y-teclado">Teclado e foco visível</a></li>
 <li><a href="#t-a11y-alt">Texto alternativo que serve para alguma coisa</a></li>
 <li><a href="#t-a11y-contraste">Contraste medido, não achado</a></li>
+<li><a href="#t-a11y-forced-colors">forced-colors — quando o visitante troca as cores por você</a></li>
 <li><a href="#t-a11y-aria">ARIA — e quando não usar</a></li>
 <li><a href="#t-a11y-testar">Testar em quinze minutos</a></li>
 </ol>
@@ -127,9 +129,14 @@
 <li><a href="#t-perf-vitals">Core Web Vitals — os três números</a></li>
 <li><a href="#t-perf-lcp">Consertar o LCP</a></li>
 <li><a href="#t-perf-cls">Consertar o CLS</a></li>
+<li><a href="#t-perf-scrollbar-gutter">A barra de rolagem também empurra layout</a></li>
 <li><a href="#t-perf-inp">Consertar o INP</a></li>
+<li><a href="#t-perf-content-visibility">content-visibility — pular o que está fora da tela</a></li>
 <li><a href="#t-perf-fontes">Fontes — o gargalo que ninguém vê</a></li>
+<li><a href="#t-perf-preconnect">preconnect — avisar o navegador do domínio que ele vai precisar</a></li>
 <li><a href="#t-perf-medir">Campo e laboratório — dois números diferentes</a></li>
+<li><a href="#t-perf-visibilidade">Pausar o que ninguém está vendo</a></li>
+<li><a href="#t-perf-prefetch">rel="prefetch" — a próxima página já esperando no clique</a></li>
 </ol>
 <a class="sumario__parte" href="#s4">4 · Formulários que funcionam no Brasil</a>
 <ol>
@@ -149,6 +156,16 @@
 <li><a href="#t-teste-auto">Teste de fumaça automatizado</a></li>
 <li><a href="#t-teste-cliente">Como apresentar para o cliente aprovar</a></li>
 </ol>
+<a class="sumario__parte" href="#s6">6 · Laboratório: ver a diferença</a>
+<ol>
+<li><a href="#t-vq-contraste">Contraste: o número, não o achismo</a></li>
+<li><a href="#t-vq-daltonismo">A cor que some para 8% dos homens</a></li>
+<li><a href="#t-vq-foco">Foco visível — e o que acontece sem ele</a></li>
+<li><a href="#t-vq-cls">O pulo do layout, acontecendo</a></li>
+<li><a href="#t-vq-peso">Quanto o peso custa em segundos</a></li>
+<li><a href="#t-vq-form">Máscara ao vivo e erro que o leitor anuncia</a></li>
+<li><a href="#t-vq-zoom">Zoom de 200% e o que o leitor de tela ouve</a></li>
+</ol>
 </div>
 </nav>
 <main class="leitura" id="conteudo" tabindex="-1">
@@ -159,7 +176,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 40 tópicos</span>
+<span>6 partes · 47 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -287,6 +304,47 @@ ls -lh *.webp</code></pre></div>
   &lt;img src="hero-horizontal.webp" width="1600" height="900" alt="..."&gt;
 &lt;/picture&gt;</code></pre></div>
 <div class="nota">Esse segundo caso é <em>art direction</em>, e resolve um problema real: a foto panorâmica que funciona no desktop vira uma faixa ilegível no celular. Em vez de espremer, você troca por um recorte vertical da mesma cena.</div>
+</div>
+</article>
+
+<article class="topico" id="t-img-object-fit" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>object-fit e object-position — o recorte que não distorce a foto</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>"O que realmente pesa numa página" já citou, numa linha só, <code>object-fit: cover</code> para a foto preencher um card de tamanho fixo. Aqui está o resto: as quatro formas de encaixe, como escolher o ponto da foto que fica visível no recorte, e o limite mais comum de confundir — isso é propriedade de elemento, não de fundo.</p>
+
+<h4>As quatro formas de encaixe</h4>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.card__foto {
+  width: 100%;
+  aspect-ratio: 4 / 3;  /* reserva o espaço antes da foto carregar */
+}
+
+.card__foto--cover   { object-fit: cover; }    /* preenche tudo, corta o excesso */
+.card__foto--contain { object-fit: contain; }  /* mostra a foto inteira, pode sobrar fundo */
+.card__foto--fill    { object-fit: fill; }     /* estica para caber — quase nunca é o que você quer */
+.card__foto--none    { object-fit: none; }     /* ignora a caixa, usa o tamanho original da foto */</code></pre></div>
+
+<p><code>cover</code> é o que resolve a maioria dos casos de card e grade de equipe: a foto preenche a área inteira sem esticar, cortando o que não cabe. <code>contain</code> serve para logo de cliente e ícone, onde cortar qualquer parte é inaceitável. <code>fill</code> — o comportamento antigo do <code>&lt;img&gt;</code> sem nenhuma dessas propriedades — estica a imagem para bater com a caixa, distorcendo gente e objeto; raramente é a escolha certa fora de gráfico abstrato.</p>
+
+<h4>object-position decide o que fica dentro do corte</h4>
+<p>Com <code>cover</code>, alguma parte da foto sai fora da caixa — e por padrão o navegador corta igualmente dos dois lados, centralizando. Numa foto de pessoa em pé, isso corta a cabeça se a caixa for baixa e larga. <code>object-position</code> move o ponto de ancoragem do recorte:</p>
+
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.card__foto {
+  object-fit: cover;
+  object-position: center top; /* ancora no topo: mantém o rosto, corta embaixo */
+}</code></pre></div>
+
+<p>Aceita palavra-chave (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>center</code>) ou porcentagem nos dois eixos (<code>30% 10%</code>), sempre horizontal depois vertical — a mesma ordem de <code>background-position</code>. Para uma foto de equipe onde cada pessoa está enquadrada de um jeito diferente, dá para guardar o ponto certo numa variável CSS por item, em vez de recortar cada imagem fora do navegador:</p>
+
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div><pre><code>&lt;img class="card__foto" src="equipe-joao.webp" style="--foco: 50% 20%" alt="João, eletricista"&gt;</code></pre></div>
+
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.card__foto {
+  object-fit: cover;
+  object-position: var(--foco, center);
+}</code></pre></div>
+
+<div class="nota nota--alerta"><strong>Não funciona em background-image.</strong> <code>object-fit</code> e <code>object-position</code> só existem em elemento substituído — <code>&lt;img&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;canvas&gt;</code>. Imagem de fundo usa um par diferente, com nome parecido mas sintaxe própria: <code>background-size: cover</code> e <code>background-position</code>. Confundir os dois pares é o erro mais comum — o CSS não dá erro nenhum, só não faz nada.</div>
+
+<p>Combinado com <code>aspect-ratio</code> (que já reserva o espaço e evita o pulo de layout, Parte 3 de "Consertar o CLS"), <code>object-fit: cover</code> é o par que substitui recortar cada foto em tamanho fixo fora do navegador: a imagem original pode ter qualquer proporção, e o CSS decide o que aparece em cada card — útil quando o cliente manda fotos de câmeras e enquadramentos diferentes e não dá para pedir que ele recorte tudo igual antes de mandar.</p>
 </div>
 </article>
 
@@ -438,6 +496,45 @@ html { scroll-padding-top: 90px; }</code></pre></div>
 </div>
 </article>
 
+<article class="topico" id="t-a11y-forced-colors" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>forced-colors — quando o visitante troca as cores por você</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>No Windows, em Configurações → Acessibilidade → Temas de contraste, a pessoa escolhe uma paleta de poucas cores e o navegador reescreve a página inteira para usar só essas cores — Edge e Firefox respeitam, e os navegadores baseados em Chromium também. Fundo customizado, sombra, gradiente e a maioria das cores de texto desaparecem; sobra texto, borda e os poucos tons que a pessoa escolheu. É o modo que alguém com baixa visão ou sensibilidade à luz liga para conseguir usar o computador, e ele ignora o seu CSS de propósito — não é bug, é a função dele.</p>
+<p>Duas media features tratam disso, e são coisas diferentes:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>/* a pessoa PEDIU mais contraste — ainda são suas cores, só mais fortes */
+@media (prefers-contrast: more) {
+  :root { --borda: #000; --texto-fraco: #333; }
+}
+
+/* o navegador JÁ TROCOU as cores — isso é informativo, não é um pedido */
+@media (forced-colors: active) {
+  .cartao { border: 1px solid CanvasText; }
+}</code></pre></div>
+<p><code>prefers-contrast</code> é uma preferência: a pessoa ainda vê as cores que você escolheu, só que quer mais distância entre elas. <code>forced-colors: active</code> é um fato consumado: o navegador já substituiu as cores por conta própria, e aqui dentro a maior parte das suas declarações de <code>color</code>, <code>background</code> e <code>border-color</code> já foi ignorada. O que resta ajustar é só o que ainda depende de cor para fazer sentido — um ícone sem contorno, um fundo que separava duas áreas.</p>
+<p>Dentro de <code>forced-colors: active</code>, esqueça a sua paleta e use as <strong>cores de sistema</strong> — palavras-chave que o navegador resolve para a cor que a pessoa escolheu no tema, então continuam certas seja qual for a escolha dela:</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Palavra-chave</th><th>Serve para</th></tr></thead>
+<tbody>
+<tr><td><code>CanvasText</code></td><td>texto normal, e a borda que substitui uma divisória de cor</td></tr>
+<tr><td><code>Canvas</code></td><td>o fundo da página</td></tr>
+<tr><td><code>LinkText</code></td><td>link</td></tr>
+<tr><td><code>ButtonText</code> / <code>ButtonFace</code></td><td>texto e fundo de botão</td></tr>
+<tr><td><code>GrayText</code></td><td>elemento desabilitado</td></tr>
+<tr><td><code>Highlight</code> / <code>HighlightText</code></td><td>seleção e estado ativo</td></tr>
+</tbody></table></div>
+<p>O caso mais comum que quebra sem nenhum aviso: um cartão que separa seções só com <code>background-color</code> diferente, sem borda. No modo forçado, as duas áreas ganham o mesmo fundo (<code>Canvas</code>) e a separação desaparece visualmente — o mesmo problema, em miniatura, do contraste insuficiente que o tópico anterior mede com número. A correção é sempre a mesma: nunca separe área só por cor, dê uma borda real.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.cartao {
+  background: var(--fundo-cartao);
+  border: 1px solid transparent; /* some em cor normal — fundo já separa */
+}
+@media (forced-colors: active) {
+  .cartao { border-color: CanvasText; } /* aparece quando o fundo some */
+}</code></pre></div>
+<p>Dá para tirar um elemento do modo forçado com <code>forced-color-adjust: none</code> — ele mantém as cores originais mesmo com o resto da página trocada. Use isso só no que <strong>precisa</strong> da cor exata para significar alguma coisa (a logo da marca, um selo com cor regulada por norma), nunca na página inteira: aplicar de forma ampla anula o motivo de a pessoa ter ligado o modo.</p>
+<div class="nota">Para testar sem precisar trocar o tema do Windows: no Chrome e no Edge, abra o DevTools, <code>Ctrl+Shift+P</code> (ou <code>Cmd+Shift+P</code> no Mac) e rode o comando "Show Rendering" — a aba que abre tem "Emulate CSS media feature forced-colors", com as opções <code>active</code> e <code>none</code>.</div>
+</div>
+</article>
+
 <article class="topico" id="t-a11y-aria" data-marca="novo">
 <div class="topico__cabeca"><h3>ARIA — e quando não usar</h3><span class="tag tag--novo">Novo</span><span class="tag tag--html">HTML</span></div>
 <div class="topico__corpo">
@@ -556,6 +653,23 @@ img, video { max-width: 100%; height: auto; }
 </div>
 </article>
 
+<article class="topico" id="t-perf-scrollbar-gutter" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>A barra de rolagem também empurra layout</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>"Consertar o CLS" cobre quatro causas, mas tem uma quinta que não é da imagem nem da fonte: a própria barra de rolagem do navegador. No Windows e no Linux ela ocupa espaço de verdade — normalmente entre 15 e 17px — e esse espaço só existe quando a página fica mais alta que a tela. Filtrar uma lista, abrir um menu que empurra conteúdo ou só a página crescer com texto dinâmico muda a altura, a barra aparece do nada, e tudo que estava centralizado pula uns 15px para a esquerda.</p>
+<p>No Mac com trackpad a barra de rolagem some quando não está em uso e não ocupa espaço, então esse salto só aparece para quem usa Windows, Linux ou mouse com rolagem — ou seja, a maior parte dos clientes de PC. <code>scrollbar-gutter</code> resolve reservando o espaço da barra sempre, exista rolagem ou não.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>/* reserva o espaço da barra o tempo todo, mesmo sem precisar rolar */
+html { scrollbar-gutter: stable; }
+
+/* se a página às vezes é mais alta que a tela e às vezes não,
+   "both-edges" reserva dos dois lados — o conteúdo centralizado
+   não pula nem alterna de lado quando a barra aparece/desaparece */
+html { scrollbar-gutter: stable both-edges; }</code></pre></div>
+<div class="nota"><strong>Onde isso aparece de verdade:</strong> dropdown nativo (<code>&lt;select&gt;</code>) com lista longa, filtro que esconde itens e encolhe a página, <code>&lt;dialog&gt;</code> ou menu mobile que trava o <code>&lt;body&gt;</code> e depois destrava. Em qualquer um desses casos a altura da página muda de propósito — o <code>scrollbar-gutter</code> não evita a mudança de altura, evita o salto horizontal que ela carrega de brinde.</div>
+<p>Suporte: Chrome, Edge e Firefox já têm. Safari ainda não — confira no <a href="https://caniuse.com/?search=scrollbar-gutter" target="_blank" rel="noopener">caniuse</a> antes de depender dele para algo crítico; no Safari o comportamento fica como é hoje, sem o espaço reservado, então trate como melhoria progressiva, não como correção garantida.</p>
+</div>
+</article>
+
 <article class="topico" id="t-perf-inp" data-marca="novo">
 <div class="topico__cabeca"><h3>Consertar o INP</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
 <div class="topico__corpo">
@@ -577,6 +691,22 @@ btn.addEventListener('click', () =&gt; {
 </div>
 </article>
 
+<article class="topico" id="t-perf-content-visibility" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>content-visibility — pular o que está fora da tela</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>Numa página longa — um catálogo de produtos, uma lista de depoimentos, a própria trilha que você está lendo agora — o navegador gasta tempo calculando layout e pintando pixel de seções que nem entraram na tela ainda. <code>content-visibility: auto</code> diz para ele parar de fazer essa conta até o bloco chegar perto da área visível.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.lista-produtos .cartao {
+  content-visibility: auto;
+  /* sem isto, a barra de rolagem salta: o navegador não sabe
+     a altura de um bloco que ainda não renderizou */
+  contain-intrinsic-size: 0 420px;
+}</code></pre></div>
+<p><code>contain-intrinsic-size</code> é o palpite de tamanho que o navegador usa como placeholder enquanto o bloco está "pausado". Meça a altura real de um cartão típico no DevTools e use esse número — um palpite muito errado faz a rolagem tremer quando o bloco finalmente renderiza.</p>
+<div class="nota"><strong>Onde entra:</strong> listas longas que repetem o mesmo tipo de bloco — cartão de produto, item de depoimento, linha de uma tabela grande. Não ponha no que já está visível ao carregar a página (herói, primeiro bloco de conteúdo): aí você só adia um trabalho que o navegador ia fazer de qualquer jeito, sem ganhar nada.</div>
+<p>É propriedade nova o bastante para alguns navegadores ainda não aplicarem — e isso não quebra nada. CSS que o navegador não reconhece é ignorado, a página renderiza normal, só sem o ganho de velocidade. Dá pra usar hoje sem <code>@supports</code>, como reforço de performance e não como base.</p>
+</div>
+</article>
+
 <article class="topico" id="t-perf-fontes" data-marca="novo">
 <div class="topico__cabeca"><h3>Fontes — o gargalo que ninguém vê</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
 <div class="topico__corpo">
@@ -592,6 +722,27 @@ btn.addEventListener('click', () =&gt; {
   unicode-range: U+0000-00FF, U+0131, U+0152-0153;  /* só latim — corta metade do arquivo */
 }</code></pre></div>
 <div class="nota"><strong>A opção de custo zero:</strong> a pilha de fontes do sistema. <code>font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif</code> carrega instantaneamente porque já está no aparelho, e fica nativa em cada sistema. Para site de serviço onde a tipografia não é o argumento, é uma escolha defensável — e o LCP agradece.</div>
+</div>
+</article>
+
+<article class="topico" id="t-perf-preconnect" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>preconnect — avisar o navegador do domínio que ele vai precisar</h3><span class="tag tag--novo">Novo</span><span class="tag tag--html">HTML</span></div>
+<div class="topico__corpo">
+<p>Toda página de cliente carrega algo de fora: o Google Analytics, um mapa incorporado, um vídeo do YouTube. Cada domínio novo custa três viagens antes do primeiro byte — resolver o DNS, abrir a conexão TCP, fechar o aperto de mão TLS — e o navegador só começa essas viagens quando encontra a tag que pede o recurso, no meio do carregamento da página. O <code>&lt;link rel="preconnect"&gt;</code> manda fazer as três viagens antes, assim que o HTML chega, em paralelo com tudo o mais.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html — no &lt;head&gt;, antes do script que usa o domínio</span><button class="copiar">copiar</button></div><pre><code>&lt;!-- Google Analytics (GA4) --&gt;
+&lt;link rel="preconnect" href="https://www.googletagmanager.com"&gt;
+&lt;link rel="preconnect" href="https://www.google-analytics.com"&gt;
+
+&lt;!-- vídeo incorporado do YouTube --&gt;
+&lt;link rel="preconnect" href="https://www.youtube-nocookie.com"&gt;
+&lt;link rel="preconnect" href="https://i.ytimg.com"&gt;
+
+&lt;!-- mapa incorporado do Google Maps --&gt;
+&lt;link rel="preconnect" href="https://maps.googleapis.com"&gt;</code></pre></div>
+<p>O mesmo princípio já está em toda página deste site, para a fonte: <code>&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;</code> no `&lt;head&gt;`. É o padrão — aqui é só o mesmo truque aplicado a outros terceiros comuns em site de cliente.</p>
+<div class="nota"><strong>Preconnect não é para tudo que a página toca.</strong> Um link de WhatsApp (<code>wa.me</code>) não entra: clicar nele navega para outro app, não busca um recurso na sua página, então não há conexão para adiantar. E cada preconnect aberto e não usado em poucos segundos é trabalho jogado fora — o navegador fecha a conexão sozinho. Use só nos dois, três domínios que a página vai mesmo buscar, não numa lista de "talvez".</p></div>
+<p>Para um terceiro que a página só vai carregar às vezes — um iframe de mapa escondido atrás de um clique "ver no mapa", por exemplo — <code>dns-prefetch</code> é a versão mais barata: resolve só o DNS, sem abrir a conexão inteira, e os navegadores mais antigos que não entendem <code>preconnect</code> ainda aproveitam.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html — recurso que talvez carregue</span><button class="copiar">copiar</button></div><pre><code>&lt;link rel="dns-prefetch" href="https://maps.googleapis.com"&gt;</code></pre></div>
 </div>
 </article>
 
@@ -614,6 +765,78 @@ new PerformanceObserver((lista) =&gt; {
   console.log('LCP:', Math.round(ultimo.startTime), 'ms', ultimo.element);
 }).observe({ type: 'largest-contentful-paint', buffered: true });</code></pre></div>
 <div class="nota"><strong>O alvo sensato:</strong> acima de 90 no Lighthouse mobile e os três Vitals no verde. Perseguir 100 costuma custar horas para ganhar meio segundo que ninguém percebe — tempo que renderia mais aplicado na oferta da página.</div>
+</div>
+</article>
+
+<article class="topico" id="t-perf-visibilidade" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>Pausar o que ninguém está vendo</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>Vídeo de fundo em autoplay, carrossel que troca slide a cada 4s, animação em <code>requestAnimationFrame</code>: tudo isso continua rodando quando o visitante troca de aba, minimiza a janela ou vai pro outro app do celular. É CPU e bateria gastas com uma tela que não existe pra ninguém — em celular isso também esquenta o aparelho e acelera o visitante a fechar a aba.</p>
+<p>O navegador avisa quando isso acontece: <code>document.hidden</code> é booleano, <code>document.visibilityState</code> é <code>"visible"</code> ou <code>"hidden"</code>, e o evento <code>visibilitychange</code> dispara toda vez que um dos dois muda — inclusive ao voltar. Não precisa de <code>setInterval</code> nem de calcular "o elemento ainda está na tela" com <code>IntersectionObserver</code>: é a aba inteira, de uma vez.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div><pre><code>const video = document.querySelector('.hero__video');
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    video.pause();
+  } else {
+    video.play();
+  }
+});</code></pre></div>
+<p>Pra um carrossel ou qualquer coisa movida a <code>setInterval</code>, o jeito é guardar o id e limpar/recriar:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div><pre><code>let id = null;
+
+function comecar() {
+  id = setInterval(trocarSlide, 4000);
+}
+
+document.addEventListener('visibilitychange', () => {
+  clearInterval(id);
+  if (!document.hidden) comecar();
+});
+
+comecar();</code></pre></div>
+<p>Repare que isso é diferente do <code>prefers-reduced-motion</code>: aquele é uma escolha do visitante contra animação, sempre ativa; a <code>visibilitychange</code> é sobre a aba estar visível ou não, e vale mesmo pra quem nunca pediu movimento reduzido. Os dois se somam — checar os dois antes de dar <code>play()</code> evita animar pra quem pediu quietude e a aba estar escondida ao mesmo tempo.</p>
+<p>Onde isso mais compensa numa landing page: vídeo de fundo na hero, qualquer <code>vitrine</code> com demo em loop, contador que soma número a cada segundo, e <em>polling</em> — uma função que bate num servidor de tempos em tempos pra checar algo novo. Pausar o polling quando a aba está escondida também poupa a função da Vercel de rodar sem ninguém olhando pra resposta.</p>
+</div>
+</article>
+
+<article class="topico" id="t-perf-prefetch" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>rel="prefetch" — a próxima página já esperando no clique</h3><span class="tag tag--novo">Novo</span><span class="tag tag--html">HTML</span></div>
+<div class="topico__corpo">
+<p>Em landing page de página única isso não serve para nada — mas um site com várias páginas (institucional com Home, Serviços, Sobre; ou um funil Home → Agendar) tem uma chance de ganho que custa uma linha: avisar o navegador para baixar a próxima página provável <em>antes</em> do clique acontecer, enquanto o visitante ainda está lendo.</p>
+
+<h4>A diferença para o preload que já apareceu em Consertar o LCP</h4>
+<p><code>preload</code> diz "isso é crítico para a página de agora, baixe com prioridade alta". <code>prefetch</code> diz o oposto: "isso é para depois, baixe com prioridade baixa, só quando sobrar banda" — o navegador nunca atrasa o que a página atual precisa por causa de um prefetch.</p>
+
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div><pre><code>&lt;!-- no &lt;head&gt; da Home, se "Serviços" é o próximo passo óbvio --&gt;
+&lt;link rel="prefetch" href="/servicos.html"&gt;
+
+&lt;!-- também funciona para um arquivo isolado, não só a página inteira --&gt;
+&lt;link rel="prefetch" href="/img/hero-servicos.webp" as="image"&gt;
+</code></pre></div>
+
+<p>Quando o visitante clica no link de verdade, a página já está no cache do navegador — a navegação parece instantânea, sem o branco de carregamento entre uma página e outra.</p>
+
+<h4>Fazendo por hover em vez de fixo no head</h4>
+<p>Prefetch fixo no <code>&lt;head&gt;</code> baixa sempre, mesmo que o visitante nunca clique. Para um site com várias páginas de destino possíveis (cada item do menu), prefetch só quando o mouse encosta no link economiza mais:</p>
+
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">app.js</span><button class="copiar">copiar</button></div><pre><code>document.querySelectorAll('.navmenu a[href]').forEach((link) => {
+  link.addEventListener('mouseenter', () => {
+    if (link.dataset.prefetched) return;
+    const tag = document.createElement('link');
+    tag.rel = 'prefetch';
+    tag.href = link.href;
+    document.head.appendChild(tag);
+    link.dataset.prefetched = '1';
+  }, { once: true });
+});
+</code></pre></div>
+
+<p>O <code>{ once: true }</code> e a checagem de <code>dataset.prefetched</code> evitam criar a mesma tag repetida se o mouse passar de novo pelo link.</p>
+
+<div class="nota"><strong>Onde isso não ajuda:</strong> em celular não existe hover, então a versão por mouseenter só funciona em desktop — não é motivo para tirar, é só não contar com o ganho no celular. E num funil com uma ação só por página (clicar em "Agendar"), prefetch da próxima página do funil, fixo no head, costuma valer mais do que a versão por hover em todo o menu.</div>
+
+<p>Para conferir que está funcionando: DevTools, aba Network, filtro "Other" — a requisição aparece com <code>Priority: Lowest</code> e <code>Initiator: prefetch</code>, separada do carregamento normal da página.</p>
 </div>
 </article>
 </section>

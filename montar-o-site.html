@@ -157,6 +157,7 @@
 <li><a href="#t-ms-carrossel">Carrossel sem biblioteca</a></li>
 <li><a href="#t-ms-accent">Cor nos controles do formulário</a></li>
 <li><a href="#t-ms-subgrid">Cards alinhados entre si</a></li>
+<li><a href="#t-ms-line-clamp">Truncar texto em N linhas, sem JavaScript</a></li>
 <li><a href="#t-ms-inert">Bloquear o fundo com inert</a></li>
 <li><a href="#t-ms-tabela">Tabela no celular</a></li>
 <li><a href="#t-ms-impressao">A página impressa</a></li>
@@ -177,7 +178,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>9 partes · 38 tópicos</span>
+<span>9 partes · 39 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -1109,6 +1110,23 @@ if (caixa) {
 }</code></pre></div>
 <p>O número do <code>span</code> é o número de partes do card. Card com imagem, título, texto e botão é <code>span 4</code>. Com o <code>subgrid</code>, o botão de todos os cards para na mesma altura sem ninguém medir nada.</p>
 <div class="nota">Funciona nos navegadores atuais desde 2023. Onde não funcionar, o card cai para uma grade comum — continua certo, só não fica alinhado. Grid em geral está em <a href="html-puro.html#t-grid">Grid</a>.</div>
+</div>
+</article>
+
+<article class="topico" id="t-ms-line-clamp" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>Truncar texto em N linhas, sem JavaScript</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>Três cards com depoimento de cliente: um tem duas linhas, outro tem oito. Cortar com <code>overflow: hidden</code> sozinho corta no meio da palavra, sem aviso nenhum. O jeito certo é mostrar um número fixo de linhas e terminar com "…" — e isso não precisa de JavaScript contando caractere.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.card__resumo {
+  display: -webkit-box;       /* o Safari só aplica o corte dentro de uma "caixa" deste tipo */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;      /* prefixo que o Safari ainda exige */
+  line-clamp: 3;               /* a propriedade padrão, sem prefixo */
+  overflow: hidden;
+}</code></pre></div>
+<p>As duas linhas de <code>line-clamp</code> fazem o mesmo corte: a com prefixo é a que o Safari entende hoje; a sem prefixo é o padrão que foi ficando mais comum nos outros navegadores. Escrever as duas juntas não quebra nada — o navegador ignora a que não reconhece.</p>
+<p>Repare que <code>display</code> não pode ser <code>block</code> nem <code>flex</code> comum: o corte por linha só funciona dentro do <code>-webkit-box</code>. Isso significa que esse elemento não pode, ao mesmo tempo, ser um flex container para organizar o que está dentro dele — se precisar das duas coisas, separe em dois elementos (o de fora cuida do layout, o de dentro só do texto e do corte).</p>
+<div class="nota">Troque o <code>3</code> pelo número de linhas que o card precisa, e teste com o texto mais longo que um cliente real já mandou — "Lorem ipsum" nunca quebra feio, texto de verdade quebra. O alinhamento de altura entre cards é outro problema, resolvido em <a href="#t-ms-subgrid">Cards alinhados entre si</a>; os dois costumam entrar juntos no mesmo card.</div>
 </div>
 </article>
 

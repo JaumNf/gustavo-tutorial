@@ -147,6 +147,7 @@
 <li><a href="#t-utm-problema">Por que o ciclo fica aberto</a></li>
 <li><a href="#t-utm-parametros">UTM — marcar o link antes de soltar</a></li>
 <li><a href="#t-utm-evento">Medir o clique no WhatsApp</a></li>
+<li><a href="#t-utm-beacon">O evento que não chega a sair</a></li>
 <li><a href="#t-utm-mensagem">A origem dentro da própria mensagem</a></li>
 <li><a href="#t-utm-relatorio">O relatório de uma página</a></li>
 </ol>
@@ -160,7 +161,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>8 partes · 25 tópicos</span>
+<span>8 partes · 26 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -633,6 +634,48 @@ MÊS 3     — expansão
 <p>No GA4, marque <code>clique_whatsapp</code> como <strong>evento principal</strong> (Admin → Eventos). A partir daí ele aparece nos relatórios como conversão, e a coluna de origem passa a mostrar quantos vieram de cada UTM.</p>
 <div class="nota"><strong>O <code>origem_secao</code> é o detalhe que vale mais do que parece:</strong> se 80% dos cliques saem do botão da hero e nenhum do botão que está depois das dúvidas, você descobriu que ninguém chega ao fim da página — e isso é uma decisão de layout, não de anúncio.</div>
 </div>
+</article>
+
+<article class="topico" id="t-utm-beacon" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3>O evento que não chega a sair</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+  <div class="topico__corpo">
+    <p>O tópico anterior manda um evento no clique do botão de WhatsApp. Tem um problema que só aparece às vezes: o clique também dispara a troca de página — o navegador já começa a sair para o WhatsApp assim que o link é seguido. Se a chamada de analytics ainda estiver em voo nesse instante, o navegador pode cancelar a conexão no meio do caminho, e o evento nunca chega ao GA4. É mais comum em celular, onde a troca de app é mais rápida que em desktop.</p>
+
+    <p>Isso só acontece com o <strong>último</strong> evento antes de sair da página — um clique que abre modal, troca de aba ou leva para outra página do próprio site não corre esse risco, porque a página continua viva.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div>
+      <pre><code>document.querySelectorAll('a[href*="wa.me"]').forEach(function (a) {
+  a.addEventListener('click', function () {
+    if (typeof gtag !== 'function') return;
+    gtag('event', 'clique_whatsapp', {
+      origem_secao: a.closest('section')?.id || 'desconhecida',
+      texto_botao: a.textContent.trim().slice(0, 40),
+      transport_type: 'beacon'   // pede pro navegador garantir o envio, mesmo saindo da página
+    });
+  });
+});</code></pre>
+    </div>
+
+    <p>O próprio <code>gtag.js</code> aceita o parâmetro <code>transport_type: 'beacon'</code> em qualquer evento. Por baixo, ele troca o método de envio: em vez de uma requisição comum, usa <code>navigator.sendBeacon()</code> — uma chamada pensada justamente para esse momento, que o navegador garante entregar (ou pelo menos tentar) mesmo que a página já esteja fechando. A troca é só esse parâmetro a mais; o resto do evento continua igual.</p>
+
+    <p>Sem o <code>gtag.js</code> — por exemplo, mandando o clique para um endpoint próprio — o mesmo problema se resolve chamando <code>sendBeacon</code> direto:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div>
+      <pre><code>a.addEventListener('click', function () {
+  const dados = new Blob(
+    [JSON.stringify({ evento: 'clique_whatsapp', secao: a.closest('section')?.id })],
+    { type: 'application/json' }
+  );
+  navigator.sendBeacon('/api/evento', dados);
+});</code></pre>
+    </div>
+
+    <div class="nota">
+      <strong><code>sendBeacon</code> tem duas limitações:</strong> sempre manda <code>POST</code> (não dá para escolher o método) e não devolve a resposta do servidor — o navegador só garante a tentativa de envio, não informa se deu certo. Para um evento de saída isso não importa: você só precisa que ele tente sair antes da página fechar, não que espere confirmação.
+    </div>
+  </div>
 </article>
 
 <article class="topico" id="t-utm-mensagem" data-marca="novo">

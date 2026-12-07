@@ -124,6 +124,7 @@
 <li><a href="#t-anatomia">Anatomia de um documento HTML</a></li>
 <li><a href="#t-semantico">HTML semântico</a></li>
 <li><a href="#t-atributos">Atributos essenciais</a></li>
+<li><a href="#t-atributo-download">O atributo <code>download</code> — o botão "baixar PDF" sem JavaScript</a></li>
 <li><a href="#t-formularios">Formulários e validação nativa</a></li>
 <li><a href="#t-acessibilidade">Acessibilidade</a></li>
 </ol>
@@ -131,12 +132,15 @@
 <ol>
 <li><a href="#t-boxmodel">Box model</a></li>
 <li><a href="#t-seletores">Seletores e especificidade</a></li>
+<li><a href="#t-is-where"><code>:is()</code> e <code>:where()</code> — agrupar seletor repetido sem herdar o peso errado</a></li>
 <li><a href="#t-variaveis">Variáveis CSS (custom properties)</a></li>
 <li><a href="#t-unidades">Unidades de medida</a></li>
 <li><a href="#t-flexbox">Flexbox</a></li>
 <li><a href="#t-grid">Grid</a></li>
 <li><a href="#t-responsivo">Responsividade e media queries</a></li>
 <li><a href="#t-pseudo">Pseudo-classes e pseudo-elementos</a></li>
+<li><a href="#t-focus-within">:focus-within — destacar o grupo, não só o campo</a></li>
+<li><a href="#t-selecao"><code>::selection</code> — a cor do texto quando o visitante seleciona</a></li>
 <li><a href="#t-position">Position e empilhamento</a></li>
 <li><a href="#t-animacao">Transições e animações</a></li>
 </ol>
@@ -145,20 +149,36 @@
 <li><a href="#t-dom">O DOM</a></li>
 <li><a href="#t-selecionar">Selecionar e manipular elementos</a></li>
 <li><a href="#t-eventos">Eventos</a></li>
+<li><a href="#t-drag-drop">Drag and Drop — a zona de soltar arquivo</a></li>
 <li><a href="#t-observer">IntersectionObserver</a></li>
+<li><a href="#t-mutation-observer">MutationObserver — reagir quando outro script muda o DOM</a></li>
 <li><a href="#t-fetch">Fetch, Promises e async/await</a></li>
+<li><a href="#t-abortcontroller">AbortController — cancelar um fetch que já não serve</a></li>
 <li><a href="#t-json">JSON</a></li>
+<li><a href="#t-intl">Intl — formatar moeda, data e número sem biblioteca</a></li>
+<li><a href="#t-structured-clone">structuredClone — copiar objeto de verdade, sem o truque do JSON</a></li>
+<li><a href="#t-group-by">Object.groupBy() e Map.groupBy()</a></li>
 <li><a href="#t-storage">localStorage</a></li>
+<li><a href="#t-broadcast">Sincronizar abas: BroadcastChannel</a></li>
 </ol>
 <a class="sumario__parte" href="#s6">6 · CSS moderno</a>
 <ol>
 <li><a href="#t-has">O seletor <code>:has()</code></a></li>
+<li><a href="#t-user-invalid">CSS <code>:user-invalid</code> e <code>:user-valid</code> — valida depois que a pessoa tentou</a></li>
 <li><a href="#t-container">Container queries</a></li>
+<li><a href="#t-cq-unidades">Unidades de container — <code>cqw</code>, <code>cqi</code> e <code>cqh</code></a></li>
+<li><a href="#t-container-style">Container query de estilo — o filho reagindo à variável do pai</a></li>
+<li><a href="#t-anchor-positioning">CSS anchor positioning — colar um elemento no outro, sem JavaScript</a></li>
 <li><a href="#t-aninhamento">Aninhamento nativo e <code>@layer</code></a></li>
+<li><a href="#t-scope"><code>@scope</code> — limitar onde uma regra vale</a></li>
 <li><a href="#t-cores">Cores modernas: <code>oklch()</code> e <code>color-mix()</code></a></li>
+<li><a href="#t-field-sizing"><code>field-sizing: content</code> — a textarea que cresce com o texto</a></li>
 <li><a href="#t-modo-escuro">Modo escuro: <code>color-scheme</code>, <code>light-dark()</code> e o alternador sem flash</a></li>
+<li><a href="#t-supports">@supports — testar se o navegador aceita antes de usar</a></li>
+<li><a href="#t-backdrop-filter">backdrop-filter — desfocar o que está atrás, não o elemento</a></li>
 <li><a href="#t-scroll-css">Animação por rolagem sem JavaScript</a></li>
 <li><a href="#t-view-transitions">View Transitions</a></li>
+<li><a href="#t-overscroll">CSS <code>overscroll-behavior</code> — trava a rolagem dentro da caixa</a></li>
 </ol>
 </div>
 </nav>
@@ -170,7 +190,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 41 tópicos · parte 1 de 2</span>
+<span>6 partes · 61 tópicos · parte 1 de 2</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -671,6 +691,41 @@ console.log(alvo.dataset.num);   // "300"</code></pre>
         </div>
       </article>
 
+<article class="topico" id="t-atributo-download" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>O atributo <code>download</code> — o botão "baixar PDF" sem JavaScript</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--html">HTML</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Todo site de serviço tem um link desses: "baixar catálogo", "ver tabela de preço em PDF", "baixar orçamento". O instinto é deixar o <code>&lt;a href="catalogo.pdf"&gt;</code> puro — e o navegador abre o PDF numa aba nova, em cima do site, trocando o contexto que a pessoa estava lendo. O atributo <code>download</code> resolve isso: força o navegador a baixar o arquivo em vez de navegar para ele.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div>
+      <pre><code>&lt;a href="/arquivos/tabela-de-preco.pdf" download&gt;
+  Baixar tabela de preço (PDF)
+&lt;/a&gt;</code></pre>
+    </div>
+
+    <p>Sem valor, o navegador baixa com o nome original do arquivo. Com um valor, você escolhe o nome que a pessoa vai ver na pasta de downloads — útil quando o arquivo no servidor tem um nome técnico e feio:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div>
+      <pre><code>&lt;a href="/arquivos/tp-v3-final-rev2.pdf" download="Tabela de Preço - Bar Montado.pdf"&gt;
+  Baixar tabela de preço (PDF)
+&lt;/a&gt;</code></pre>
+    </div>
+
+    <div class="nota">
+      <strong>A pegadinha:</strong> <code>download</code> só funciona de verdade quando o arquivo é da mesma origem (mesmo domínio) que a página. Linkar um PDF hospedado em outro domínio — um Drive do cliente, por exemplo — faz o navegador ignorar o atributo e abrir normalmente, porque forçar download de um arquivo de outro site é brecha de segurança. Se o PDF precisa vir de outro domínio, a saída é o servidor dele mandar o cabeçalho <code>Content-Disposition: attachment</code> — isso já não é algo que o HTML controla.
+    </div>
+
+    <p>Vale para imagem também, não só PDF: uma logo em alta resolução que o cliente vai querer salvar, um mapa do evento, um arquivo pronto para impressão. O mesmo atributo, a mesma regra de origem.</p>
+
+    <p><strong>Quando não usar:</strong> se o conteúdo é para ler ali mesmo — um portfólio em PDF que a pessoa só vai folhear — deixe sem <code>download</code>, abrindo em nova aba (<code>target="_blank" rel="noopener"</code>). O atributo é para o que a pessoa vai guardar, não para o que ela vai só olhar.</p>
+  </div>
+</article>
+
       <article class="topico" id="t-formularios" data-marca="novo">
         <div class="topico__cabeca">
           <h3>Formulários e validação nativa</h3>
@@ -878,6 +933,61 @@ a[href$=".pdf"]    { }   /* link cujo href termina em .pdf */</code></pre>
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-is-where" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3><code>:is()</code> e <code>:where()</code> — agrupar seletor repetido sem herdar o peso errado</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--css">CSS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Seletor repetido é o sinal de que dá para agrupar. Em vez de escrever o mesmo prefixo três vezes, <code>:is()</code> recebe uma lista entre parênteses e aplica a regra a cada item dela:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* antes */
+.topico__corpo h2,
+.topico__corpo h3,
+.topico__corpo h4 { margin-top: 2em; }
+
+/* com :is() */
+.topico__corpo :is(h2, h3, h4) { margin-top: 2em; }</code></pre>
+    </div>
+
+    <p>Funciona também para o lado de fora da lista repetir, não só o de dentro:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* antes */
+.navmenu a:hover, .navmenu a:focus-visible,
+.rodape a:hover,  .rodape a:focus-visible { color: var(--accent); }
+
+/* com :is() */
+:is(.navmenu, .rodape) a:is(:hover, :focus-visible) { color: var(--accent); }</code></pre>
+    </div>
+
+    <h4>O peso que o <code>:is()</code> carrega</h4>
+    <p><code>:is()</code> não é neutro: a regra herda a especificidade do argumento <strong>mais pesado</strong> dentro dos parênteses, não a do seletor mais simples. <code>:is(#rodape, .card) a</code> pesa como <code>#rodape a</code> (peso 101), mesmo escolhendo <code>.card</code> na hora. Dá para cair na mesma armadilha do tópico anterior — "por que isso não sobrescreve" — se um ID entrar sem querer na lista.</p>
+
+    <h4><code>:where()</code> — a mesma lista, peso zero</h4>
+    <p><code>:where()</code> tem exatamente a mesma sintaxe, mas a regra inteira vale <strong>peso zero</strong>, não importa o que esteja dentro. Serve para estilo-base que precisa perder de qualquer coisa mais específica depois, sem recorrer a <code>!important</code>:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* reset de link dentro de qualquer bloco de conteúdo — peso 0 */
+:where(.topico__corpo, .modelo__texto) a { text-decoration: underline; }
+
+/* uma classe comum (peso 10) já sobrescreve, sem !important */
+.link-discreto { text-decoration: none; }</code></pre>
+    </div>
+
+    <p>Se a mesma regra fosse escrita com <code>.topico__corpo a, .modelo__texto a</code> (peso 11, pelo elemento <code>a</code> junto da classe), <code>.link-discreto</code> sozinha não venceria — precisaria de outra classe ou de <code>!important</code> para empatar ou passar.</p>
+
+    <div class="nota nota--alerta">
+      <strong>Quando usar qual:</strong> se a lista deve pesar o que pesaria escrita por extenso (o caso comum), use <code>:is()</code>. Se o ponto é escrever estilo-base que qualquer coisa mais específica deve conseguir sobrescrever depois, use <code>:where()</code>. Nenhum dos dois precisa de prefixo de navegador hoje.
+    </div>
+  </div>
+</article>
 
       <article class="topico" id="t-variaveis" data-marca="novo">
         <div class="topico__cabeca">
@@ -1169,6 +1279,77 @@ a[href$=".pdf"]    { }   /* link cujo href termina em .pdf */</code></pre>
         </div>
       </article>
 
+<article class="topico" id="t-focus-within" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3>:focus-within — destacar o grupo, não só o campo</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+  <div class="topico__corpo">
+    <p><code>:focus-visible</code> estiliza o próprio elemento quando ele recebe foco. <code>:focus-within</code> estiliza o <strong>contêiner</strong> quando o foco está em qualquer coisa dentro dele — mesmo três níveis abaixo. É o seletor certo para dar destaque visual a um grupo inteiro (um card de formulário, uma barra de busca com botão ao lado, uma linha de dados com campo editável) sem precisar de JavaScript escutando <code>focus</code>/<code>blur</code> e sem precisar repetir a borda em cada input.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>.campo-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+/* o grupo inteiro acende quando o input OU o botão de dentro recebe foco */
+.campo-grupo:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.campo-grupo input {
+  border: none;
+  outline: none; /* o contorno já aparece no contêiner, pelo :focus-within */
+  flex: 1;
+}</code></pre>
+    </div>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div>
+      <pre><code>&lt;div class="campo-grupo"&gt;
+  &lt;input type="search" placeholder="Buscar..."&gt;
+  &lt;button type="submit"&gt;Ir&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <p>Clicar no botão "Ir" também conta como foco dentro do grupo — por isso o contorno do input some (<code>outline: none</code>) sem perder a acessibilidade: quem navega por teclado ainda vê o grupo inteiro acender, porque o <code>outline: none</code> está só no filho, e o destaque visual migrou para o pai.</p>
+
+    <div class="nota">
+      <strong>Não existe <code>:focus-within-visible</code>:</strong> se o site quer o destaque do grupo só para navegação por teclado (igual ao que <code>:focus-visible</code> faz para o elemento único), a saída é combinar os dois seletores: <code>.campo-grupo:has(:focus-visible)</code> resolve isso onde o navegador já suporta <code>:has()</code> — ver o tópico sobre o seletor <code>:has()</code>.
+    </div>
+
+    <p>Outro uso direto: acordeão ou menu suspenso que precisa ficar visível enquanto o foco estiver em qualquer link ou botão dentro dele — útil para quem navega só pelo teclado (Tab) e precisa ver onde está, sem o menu fechar no meio da navegação por perder o <code>:hover</code>.</p>
+  </div>
+</article>
+
+<article class="topico" id="t-selecao" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3><code>::selection</code> — a cor do texto quando o visitante seleciona</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+  <div class="topico__corpo">
+    <p>Sem nenhum CSS, selecionar um texto pinta ele com o azul padrão do navegador — não combina com nenhuma marca. O <code>::selection</code> é um pseudo-elemento, igual ao <code>::before</code> e ao <code>::after</code>, só que aponta para a faixa que o próprio navegador desenha atrás do texto selecionado.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>::selection {
+  background: var(--accent);
+  color: #0B1211;      /* o texto precisa de contraste contra o novo fundo */
+}</code></pre>
+    </div>
+
+    <p>Só funciona em cima da página inteira, ou escopado a um seletor — <code>.citacao::selection</code> seleciona diferente dentro de uma citação, por exemplo. Não dá para escopar por classe de estado (<code>:hover::selection</code> não existe): é sempre a seleção de texto feita pelo visitante, ponto.</p>
+
+    <div class="nota">
+      <strong>Propriedades aceitas são poucas, de propósito:</strong> <code>color</code>, <code>background-color</code>, <code>text-shadow</code> e pouco mais — o navegador ignora <code>display</code>, <code>position</code>, margem, padding e a maioria do resto. É segurança contra abuso: ninguém pode usar o <code>::selection</code> para escapar do layout normal da página.
+    </div>
+
+    <p>Não precisa de prefixo de navegador — <code>::selection</code> sem prefixo funciona em todos os navegadores atuais. Se o arquivo que você mantém ainda tiver um <code>::-moz-selection</code> ao lado, pode remover.</p>
+  </div>
+</article>
+
       <article class="topico" id="t-position" data-marca="novo">
         <div class="topico__cabeca">
           <h3>Position e empilhamento</h3>
@@ -1453,6 +1634,90 @@ window.addEventListener('scroll', () =&gt; {
         </div>
       </article>
 
+<article class="topico" id="t-drag-drop" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>Drag and Drop — a zona de soltar arquivo</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--js">JS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>"Arraste um arquivo aqui ou clique para escolher" é pedido comum em formulário de orçamento — o cliente anexa uma referência, uma foto do espaço ou um PDF de briefing. O navegador já faz isso sozinho, sem biblioteca: é a API nativa de <strong>Drag and Drop</strong>, um conjunto de eventos que dispara quando algo é arrastado sobre um elemento e solto nele.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div>
+      <pre><code>&lt;div class="zona-soltar" id="zonaSoltar"&gt;
+  &lt;p&gt;Arraste um arquivo aqui ou &lt;button type="button" id="botaoEscolher"&gt;clique para escolher&lt;/button&gt;&lt;/p&gt;
+  &lt;input type="file" id="campoArquivo" accept="image/*,.pdf" hidden&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div>
+      <pre><code>const zona = document.getElementById('zonaSoltar');
+const campo = document.getElementById('campoArquivo');
+
+// sem isto, o navegador recusa o drop e abre o arquivo numa aba nova
+['dragenter', 'dragover'].forEach((evento) =&gt; {
+  zona.addEventListener(evento, (e) =&gt; {
+    e.preventDefault();
+    zona.classList.add('is-arrastando');
+  });
+});
+
+['dragleave', 'drop'].forEach((evento) =&gt; {
+  zona.addEventListener(evento, (e) =&gt; {
+    e.preventDefault();
+    zona.classList.remove('is-arrastando');
+  });
+});
+
+zona.addEventListener('drop', (e) =&gt; {
+  const arquivos = e.dataTransfer.files;
+  if (arquivos.length) receberArquivo(arquivos[0]);
+});
+
+document.getElementById('botaoEscolher').addEventListener('click', () =&gt; campo.click());
+campo.addEventListener('change', () =&gt; {
+  if (campo.files.length) receberArquivo(campo.files[0]);
+});
+
+function receberArquivo(arquivo) {
+  console.log(arquivo.name, arquivo.type, arquivo.size);
+  // montar FormData e enviar, ou só guardar em memória até o envio do formulário
+}</code></pre>
+    </div>
+
+    <h4>Os dois eventos que todo mundo esquece</h4>
+    <p><code>dragover</code> precisa do <code>preventDefault()</code> — é o comportamento padrão do navegador que precisa ser bloqueado para o <code>drop</code> sequer disparar. Sem essa linha, soltar o arquivo faz o navegador abrir o arquivo numa página nova ou simplesmente ignorar o gesto, dependendo do navegador. <code>dragenter</code> entra na mesma lista por outro motivo: ele é quem dispara primeiro, antes do <code>dragover</code> repetido, e é o momento certo para ligar a classe visual — esperar o <code>dragover</code> para isso significa a borda piscando a cada poucos milissegundos.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>.zona-soltar {
+  border: 2px dashed var(--borda);
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  transition: border-color .15s, background-color .15s;
+}
+
+.zona-soltar.is-arrastando {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+}</code></pre>
+    </div>
+
+    <div class="nota">
+      <strong><code>dataTransfer.files</code> é um <code>FileList</code>, igual ao de um <code>&lt;input type="file"&gt;</code>.</strong> É por isso que o exemplo usa a mesma função <code>receberArquivo()</code> para os dois caminhos — arrastar e clicar devolvem o arquivo na mesma forma, com <code>.name</code>, <code>.type</code> e <code>.size</code>. Daí para frente é o fluxo normal de upload: montar um <code>FormData</code> e mandar com <code>fetch</code>, ou prender o arquivo em variável até o envio do formulário inteiro.
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>O input escondido continua sendo obrigatório, não só reforço.</strong> A zona de soltar sozinha não funciona em quem navega só pelo teclado nem em quem usa leitor de tela — não existe gesto de arrastar nesses casos. O botão "clique para escolher" chamando <code>campo.click()</code> é o caminho que cobre os dois: teclado tabula até o botão, ativa com Enter, e o seletor de arquivo nativo do sistema operacional assume dali.
+    </div>
+
+    <p>Reordenar itens de uma lista arrastando (<code>draggable="true"</code> no elemento, eventos <code>dragstart</code>/<code>dragend</code> no item solto) usa a mesma API, mas o resultado nativo é tosco — sem indicador de onde o item vai cair, sem rolagem automática ao arrastar até a borda. Para isso, vale sair do vanilla: é o caso de usar uma biblioteca pequena feita só para isso (SortableJS é a referência), em vez de reconstruir a mesma coisa pior.</p>
+  </div>
+</article>
+
       <article class="topico" id="t-observer" data-marca="novo">
         <div class="topico__cabeca">
           <h3>IntersectionObserver</h3>
@@ -1484,6 +1749,42 @@ document.querySelectorAll('[data-reveal]')
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-mutation-observer" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>MutationObserver — reagir quando outro script muda o DOM</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--js">JS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Site de cliente quase sempre carrega um script que não é seu: widget de chat, banner de cookies, tradutor automático, player de vídeo incorporado. Esses scripts injetam elementos no DOM depois que a página já terminou de carregar — e às vezes bem depois, só quando o visitante rola ou clica em algo. Se você precisa reagir a esse elemento (esconder, estilizar, mover, ler um valor dele), o problema é que ele ainda não existe no momento em que o seu próprio script roda. <code>MutationObserver</code> observa um trecho do DOM e chama uma função toda vez que algo muda ali dentro, sem precisar ficar checando em intervalo (<code>setInterval</code>) nem adivinhar quanto tempo o script de terceiro vai demorar.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const observador = new MutationObserver((mutacoes, obs) =&gt; {
+  const bolha = document.querySelector('.widget-chat__bolha');
+  if (!bolha) return;           // o script de terceiro ainda não injetou
+
+  bolha.style.bottom = '88px';  // abrir espaço para o nosso próprio botão fixo
+  obs.disconnect();             // achou o que precisava, para de observar
+});
+
+observador.observe(document.body, { childList: true, subtree: true });</code></pre>
+    </div>
+
+    <p>O segundo argumento de <code>observe()</code> diz o que importa: <code>childList</code> avisa quando um elemento é adicionado ou removido; <code>subtree</code> estende isso para qualquer profundidade dentro do alvo, não só os filhos diretos; <code>attributes</code> avisa quando um atributo muda de valor (útil para pegar quando um script de terceiro troca uma classe ou um <code>aria-hidden</code>); <code>characterData</code> avisa quando o texto de um nó muda. Peça só o que você vai usar — <code>subtree: true</code> em <code>document.body</code> dispara o callback para qualquer mudança na página inteira, inclusive as suas próprias.</p>
+
+    <div class="nota nota--alerta">
+      <strong>Desconecte assim que achar o que procurava.</strong> O exemplo acima chama <code>obs.disconnect()</code> na primeira vez que a bolha do chat aparece, porque depois disso não há mais nada para observar. Um <code>MutationObserver</code> esquecido ligado em <code>document.body</code> continua rodando o callback a cada mudança da página inteira — inclusive as que o próprio <code>app.js</code> faz ao revelar blocos na rolagem — e isso custa desempenho sem motivo.
+    </div>
+
+    <p>Também serve para o caso contrário: confirmar que um script de terceiro se comportou como devia. Depois de aceitar o banner de cookies, por exemplo, dá para observar se o script de analytics realmente removeu o próprio banner do DOM, em vez de confiar que ele vai fazer isso.</p>
+
+    <div class="nota">
+      <strong>Antes de sair observando o <code>document.body</code> inteiro:</strong> se o elemento que você precisa é seu — algo que você mesmo criou — a resposta certa é não depender de observar nada: chame a função direto, no lugar do código onde o elemento é criado. <code>MutationObserver</code> vale quando o elemento nasce de um script que você não controla e não tem callback, evento nem promessa para avisar quando terminou.
+    </div>
+  </div>
+</article>
 
       <article class="topico" id="t-fetch" data-marca="novo">
         <div class="topico__cabeca">
@@ -1531,6 +1832,58 @@ const cidade = await buscarCep('79000000');</code></pre>
         </div>
       </article>
 
+<article class="topico" id="t-abortcontroller" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>AbortController — cancelar um fetch que já não serve</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--js">JS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Busca de CEP com debounce (como a do tópico anterior) tem um problema que o debounce não resolve sozinho: se a pessoa digitar <code>79000</code>, apagar e digitar <code>79002</code>, duas chamadas de <code>fetch</code> saem para a rede. Não há garantia de qual resposta chega primeiro — se a do CEP antigo chegar depois da do novo, ela sobrescreve o resultado certo com o errado. O <strong><code>AbortController</code></strong> cancela a chamada anterior antes de disparar a próxima, para só a última importar.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>let controladorAtual;
+
+async function buscarCep(cep) {
+  // cancela a busca anterior, se ainda estiver em andamento
+  controladorAtual?.abort();
+  controladorAtual = new AbortController();
+
+  try {
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
+      signal: controladorAtual.signal
+    });
+    if (!resposta.ok) throw new Error('CEP não encontrado');
+
+    const dados = await resposta.json();
+    return dados.localidade;
+  } catch (erro) {
+    if (erro.name === 'AbortError') return null; // cancelado por nós mesmos — não é erro de verdade
+    console.error(erro);
+    return null;
+  }
+}
+
+// combinando com o debounce do tópico anterior
+campo.addEventListener('input', debounce(e => buscarCep(e.target.value), 500));</code></pre>
+    </div>
+
+    <div class="tabela-caixa">
+      <table>
+        <thead><tr><th>Peça</th><th>Papel</th></tr></thead>
+        <tbody>
+          <tr><td><code>new AbortController()</code></td><td>Cria o controle; <code>.signal</code> é o que se passa ao <code>fetch</code></td></tr>
+          <tr><td><code>.abort()</code></td><td>Cancela a requisição que está usando aquele <code>signal</code></td></tr>
+          <tr><td><code>erro.name === 'AbortError'</code></td><td>Diferencia "eu mesmo cancelei" de um erro de rede real</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="nota"><strong>Debounce atrasa o disparo; AbortController limpa o que já foi disparado.</strong> Os dois resolvem problemas diferentes e se combinam bem: o debounce reduz quantas chamadas saem, o AbortController garante que uma chamada velha não vença uma nova que já saiu. Útil em qualquer busca em tempo real — CEP, busca de produto num catálogo, autocomplete de endereço — e também para cancelar um fetch quando a pessoa sai da página ou troca de aba antes da resposta chegar.</div>
+  </div>
+</article>
+
       <article class="topico" id="t-json" data-marca="novo">
         <div class="topico__cabeca">
           <h3>JSON</h3>
@@ -1567,6 +1920,198 @@ document.querySelector('.carta').innerHTML = html;</code></pre>
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-intl" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>Intl — formatar moeda, data e número sem biblioteca</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--js">JS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Todo site de cliente mostra preço e data em algum lugar, e o jeito errado é mais comum do que devia: <code>R$ ${valor}</code> colado por template string vira <code>R$ 1234.5</code> em vez de <code>R$ 1.234,50</code>; uma data que vem da API como <code>2026-10-14</code> aparece crua na página em vez de "14 de outubro de 2026". O navegador já resolve os dois, embutido, sem pacote: o objeto <code>Intl</code>.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const moeda = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL'
+});
+
+moeda.format(1234.5);     // "R$ 1.234,50"
+moeda.format(90);         // "R$ 90,00"
+
+const data = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' });
+
+data.format(new Date('2026-10-14'));   // "14 de outubro de 2026"</code></pre>
+    </div>
+
+    <p>Repare que você monta o formatador <strong>uma vez</strong> (<code>new Intl.NumberFormat(...)</code>) e chama <code>.format()</code> para cada valor — não crie um formatador novo dentro de um laço que roda cem vezes. Para uma lista de produtos, o formatador fica fora do <code>.map()</code>:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const html = PRODUTOS.map(p =&gt; `
+  &lt;li&gt;${p.nome} — ${moeda.format(p.preco)}&lt;/li&gt;
+`).join('');</code></pre>
+    </div>
+
+    <div class="tabela-caixa">
+      <table>
+        <thead><tr><th>Precisa de</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Preço em real</td><td><code>style: 'currency', currency: 'BRL'</code></td></tr>
+          <tr><td>Número com separador de milhar</td><td><code>new Intl.NumberFormat('pt-BR').format(12000)</code> → "12.000"</td></tr>
+          <tr><td>Porcentagem</td><td><code>style: 'percent'</code> — recebe fração (<code>0.42</code>), não <code>42</code></td></tr>
+          <tr><td>Data por extenso</td><td><code>Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' })</code></td></tr>
+          <tr><td>Data curta</td><td><code>dateStyle: 'short'</code> → "14/10/2026"</td></tr>
+          <tr><td>"Publicado há 3 dias"</td><td><code>Intl.RelativeTimeFormat('pt-BR')</code> — veja abaixo</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Para o "há 3 dias" de um blog ou de um feed de depoimentos, existe um terceiro formatador, menos conhecido — você calcula a diferença e ele escolhe a palavra certa:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const relativo = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+
+relativo.format(-3, 'day');    // "há 3 dias"
+relativo.format(-1, 'day');    // "ontem"
+relativo.format(2, 'month');   // "daqui a 2 meses"</code></pre>
+    </div>
+
+    <div class="nota">
+      <strong>Por que não só <code>toLocaleString()</code>:</strong> <code>numero.toLocaleString('pt-BR')</code> funciona para o caso simples e evita até o <code>new Intl...</code>, mas não tem as opções de moeda e estilo — para preço, data com formato específico ou o relativo, só o objeto <code>Intl</code> dá o controle. Os dois vêm do mesmo motor; use <code>toLocaleString()</code> só quando o padrão sem opção nenhuma já resolver.
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>A armadilha da data:</strong> <code>new Date('2026-10-14')</code> (sem hora) é interpretada como meia-noite em <strong>UTC</strong>, não no fuso do visitante — em Campo Grande (UTC-4), isso pode exibir o dia 13, não o 14. Se a data vem como texto <code>"AAAA-MM-DD"</code> de uma API ou de um campo de formulário, monte o <code>Date</code> com ano, mês e dia separados (<code>new Date(2026, 9, 14)</code> — mês é zero-indexado) para forçar o fuso local, ou passe <code>timeZone: 'America/Campo_Grande'</code> nas opções do <code>Intl.DateTimeFormat</code> se o valor precisa representar um horário de verdade (um evento, um agendamento).
+    </div>
+  </div>
+</article>
+
+<article class="topico" id="t-structured-clone" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>structuredClone — copiar objeto de verdade, sem o truque do JSON</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--js">JS</span>
+  </div>
+  <div class="topico__corpo">
+    <p><code>objetoB = objetoA</code> não copia nada — as duas variáveis apontam para o mesmo objeto, e mudar uma muda a outra. Antes do <code>structuredClone</code>, o jeito comum de copiar de verdade era passar por JSON:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>// o truque antigo
+const copia = JSON.parse(JSON.stringify(original));</code></pre>
+    </div>
+
+    <p>Funciona para objeto e array simples, mas quebra em qualquer coisa que o JSON não representa: <code>Date</code> vira texto, <code>Map</code> e <code>Set</code> viram <code>{}</code>, <code>undefined</code> desaparece do objeto. O <code>structuredClone</code>, hoje em todo navegador moderno e no Node, copia isso tudo sem rodeio:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const original = {
+  cliente: 'Ana',
+  criadoEm: new Date(),
+  tags: new Set(['vip', 'recorrente']),
+  preferencias: new Map([['tema', 'escuro']])
+};
+
+const copia = structuredClone(original);
+
+copia.cliente = 'Outra pessoa';
+console.log(original.cliente); // "Ana" — não mudou
+console.log(copia.criadoEm instanceof Date); // true
+console.log(copia.tags instanceof Set);      // true</code></pre>
+    </div>
+
+    <div class="tabela-caixa">
+      <table>
+        <thead><tr><th>Situação</th><th>JSON.parse(JSON.stringify())</th><th>structuredClone()</th></tr></thead>
+        <tbody>
+          <tr><td><code>Date</code></td><td>Vira texto (string)</td><td>Continua <code>Date</code></td></tr>
+          <tr><td><code>Map</code> / <code>Set</code></td><td>Vira <code>{}</code>, perde os dados</td><td>Continua <code>Map</code> / <code>Set</code></td></tr>
+          <tr><td><code>undefined</code> numa propriedade</td><td>A propriedade desaparece</td><td>Mantém <code>undefined</code></td></tr>
+          <tr><td>Função dentro do objeto</td><td>A propriedade desaparece</td><td>Lança erro (<code>DataCloneError</code>)</td></tr>
+          <tr><td>Referência circular (objeto que aponta pra si mesmo)</td><td>Lança erro</td><td>Copia sem erro</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>Função e elemento do DOM não copiam.</strong> Um objeto de estado (configuração, dados de formulário, o que vem de uma API) é o caso certo. Se tem método ou referência a elemento da página dentro, <code>structuredClone</code> lança erro — nesse caso o objeto não devia estar sendo clonado, e sim reconstruído.
+    </div>
+
+    <div class="nota">
+      <strong>Onde isso aparece na prática:</strong> antes de deixar a pessoa editar um objeto de estado (um formulário de várias etapas, uma configuração que ela pode cancelar), clone o original com <code>structuredClone</code>. Se ela cancelar, você descarta a cópia e o original nunca foi tocado — sem precisar desfazer campo por campo.
+    </div>
+  </div>
+</article>
+
+<article class="topico" id="t-group-by" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>Object.groupBy() e Map.groupBy()</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--js">JS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Agrupar uma lista por uma chave — depoimentos por serviço, itens de preço por faixa, produtos por categoria — sempre pediu um <code>reduce()</code> escrito na mão. Desde 2024 isso é nativo: <code>Object.groupBy()</code> e <code>Map.groupBy()</code> fazem o agrupamento numa linha.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const depoimentos = [
+  { nome: "Cliente A", servico: "Identidade visual" },
+  { nome: "Cliente B", servico: "Landing page" },
+  { nome: "Cliente C", servico: "Identidade visual" },
+  { nome: "Cliente D", servico: "Landing page" }
+];
+
+// antes: reduce() construindo o acumulador na mão
+const porServicoAntigo = depoimentos.reduce((acc, d) => {
+  (acc[d.servico] ??= []).push(d);
+  return acc;
+}, {});
+
+// agora: a mesma coisa, pronta
+const porServico = Object.groupBy(depoimentos, d => d.servico);
+// { "Identidade visual": [Cliente A, Cliente C], "Landing page": [Cliente B, Cliente D] }
+
+Object.keys(porServico).forEach(servico => {
+  console.log(servico, porServico[servico].length);
+});</code></pre>
+    </div>
+
+    <p><code>Object.groupBy()</code> devolve um objeto comum (sem protótipo, mas acessa igual) e transforma qualquer chave em texto — serve quando a chave já é string ou número simples. Quando a chave não é string (uma data, um objeto, um número que você quer preservar como número) ou quando a ordem de inserção importa, use <code>Map.groupBy()</code>: devolve um <code>Map</code> de verdade.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const planos = [
+  { nome: "Básico", preco: 97 },
+  { nome: "Intermediário", preco: 247 },
+  { nome: "Essencial", preco: 147 },
+  { nome: "Completo", preco: 497 }
+];
+
+// chave numérica: faixa de centena (0, 100, 200...)
+const porFaixa = Map.groupBy(planos, p => Math.floor(p.preco / 100) * 100);
+
+for (const [faixa, itens] of porFaixa) {
+  console.log(`a partir de R$${faixa}:`, itens.map(p => p.nome).join(', '));
+}
+// a partir de R$0: Básico
+// a partir de R$100: Intermediário, Essencial
+// a partir de R$400: Completo</code></pre>
+    </div>
+
+    <div class="nota">
+      <strong>Onde isso aparece de verdade:</strong> montar uma vitrine de produtos com filtro por categoria, separar depoimentos por tipo de serviço antes de renderizar em abas, ou agrupar os itens de uma tabela de preço por faixa — tudo isso é a mesma função <code>map</code> + <code>groupBy</code> + <code>innerHTML</code> do tópico de JSON logo acima, só que sem escrever o <code>reduce()</code> de novo em cada projeto.
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>Navegador muito antigo:</strong> os dois métodos são de 2024 — todo navegador atual já tem, mas um visitante preso num Safari ou Chrome de mais de dois anos pode não ter. Se o projeto precisa sustentar esse público, o <code>reduce()</code> da versão "antes" acima continua funcionando em qualquer lugar; não é preciso polyfill nem biblioteca.
+    </div>
+  </div>
+</article>
 
       <article class="topico" id="t-storage" data-marca="novo">
         <div class="topico__cabeca">
@@ -1611,6 +2156,52 @@ const rascunho = JSON.parse(localStorage.getItem('rascunho') || '{}');</code></p
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-broadcast" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3>Sincronizar abas: BroadcastChannel</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+  <div class="topico__corpo">
+    <p>O tópico anterior guarda o tema escuro no <code>localStorage</code>. Mas se o visitante tem duas abas do mesmo site abertas e troca o tema numa delas, a outra não percebe sozinha — continua clara até ser recarregada. O <code>BroadcastChannel</code> resolve isso: abas (e também <em>iframes</em> e <em>service workers</em>) da mesma origem entram no mesmo canal e trocam mensagem direta, sem servidor, sem <code>setInterval</code> checando o <code>localStorage</code> de tempos em tempos.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+      <pre><code>const canal = new BroadcastChannel('tema');
+
+// avisa as outras abas quando o visitante troca o tema nesta
+function aplicarTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  localStorage.setItem('tema', tema);
+  canal.postMessage(tema);
+}
+
+// escuta o que as outras abas mandaram
+canal.addEventListener('message', (evento) => {
+  document.documentElement.dataset.tema = evento.data;
+});</code></pre>
+    </div>
+
+    <p>Cada aba cria o próprio <code>BroadcastChannel('tema')</code> — o nome do canal é o que as conecta, não precisa guardar referência entre elas. A aba que chamou <code>postMessage</code> não recebe o próprio evento de volta, só as outras. E o canal nunca sai do navegador: zero requisição, zero backend, funciona até sem internet.</p>
+
+    <div class="nota">
+      <strong>Parece com o evento <code>storage</code>, mas resolve um problema que ele não resolve:</strong> o navegador já dispara um evento <code>storage</code> quando outra aba muda o <code>localStorage</code> — só que ele carrega o valor bruto (sempre texto, e só o que foi salvo), não dá para mandar uma mensagem com formato próprio, e volta e meia quem precisa de algo mais que "o valor mudou" (um comando, um aviso, um objeto com várias chaves) acaba reconstruindo isso por cima do <code>storage</code>. O <code>BroadcastChannel</code> manda exatamente o que você quiser — string, número, objeto — sem passar por <code>JSON.stringify</code>.
+    </div>
+
+    <div class="tabela-caixa">
+      <table>
+        <thead><tr><th>Uso comum</th><th>O que o canal avisa</th></tr></thead>
+        <tbody>
+          <tr><td>Logout</td><td>Deslogou numa aba, as outras redirecionam para o login</td></tr>
+          <tr><td>Carrinho de compra</td><td>Item adicionado numa aba aparece contado nas outras</td></tr>
+          <tr><td>Tema escuro/claro</td><td>Alternou numa aba, todas mudam junto</td></tr>
+          <tr><td>Formulário em progresso</td><td>Avisa "esse rascunho já está aberto em outra aba"</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>Só entre abas do mesmo site, no mesmo navegador.</strong> Não cruza com o celular do visitante nem com outra pessoa — isso é tarefa de servidor (WebSocket, polling). E, como o resto do que este site evita inventar: não existe suporte no Safari antes da versão 15.4; para site que ainda recebe visita de iPhone muito antigo, teste com <code>if (typeof BroadcastChannel === 'undefined') return;</code> antes de usar.
+    </div>
+  </div>
+</article>
 </section>
 <section class="parte" id="s6">
       <div class="parte__cabeca">
@@ -1659,6 +2250,43 @@ body:has(.menu-painel.is-aberto) {
         </div>
       </article>
 
+<article class="topico" id="t-user-invalid" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>CSS <code>:user-invalid</code> e <code>:user-valid</code> — valida depois que a pessoa tentou</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--css">CSS</span>
+  </div>
+  <div class="topico__corpo">
+    <p><code>:invalid</code> dispara assim que a regra de validação falha — inclusive num campo <code>required</code> vazio, no instante em que a página carrega. O usuário nem chegou a digitar e o campo já está vermelho. É o efeito que você vê neste próprio site: <code>.campo:invalid { border-color: #B8461F; }</code> (em <code>html-puro.html</code>, na parte de formulários) pinta o campo antes de qualquer interação.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* o jeito antigo: grita antes da hora */
+.campo:invalid {
+  border-color: #B8461F;
+}
+
+/* o jeito certo: só grita depois que a pessoa já tentou */
+.campo:user-invalid {
+  border-color: #B8461F;
+}
+
+/* e também avisa quando finalmente acertou */
+.campo:user-valid {
+  border-color: #2F7D4F;
+}</code></pre>
+    </div>
+
+    <p><code>:user-invalid</code> só ativa depois que o campo teve uma interação e perdeu o foco com valor inválido (ou depois de uma tentativa de envio) — exatamente o ponto em que faz sentido avisar. <code>:user-valid</code> é o par: fica verde só depois que o campo passou por essa mesma primeira checagem e está correto, não antes.</p>
+
+    <p>Isso substitui boa parte do JavaScript que escuta <code>blur</code> para alternar uma classe ou o <code>aria-invalid</code> manualmente (o exemplo de telefone/CPF na trilha de Qualidade faz esse trabalho em JS porque precisa formatar o valor — mas o estado visual de erro, por si só, não precisa mais de script).</p>
+
+    <div class="nota">
+      <strong>Mantenha o texto do erro em JS ou com <code>:invalid</code> + <code>aria-describedby</code>:</strong> as pseudo-classes só cuidam do visual (borda, cor). A frase que explica o que está errado continua sendo HTML/ARIA — <code>:user-invalid</code> resolve só o "quando" de mostrar o estado, não o "o quê".
+    </div>
+  </div>
+</article>
+
       <article class="topico" id="t-container" data-marca="novo">
         <div class="topico__cabeca">
           <h3>Container queries</h3>
@@ -1693,6 +2321,128 @@ body:has(.menu-painel.is-aberto) {
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-cq-unidades" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>Unidades de container — <code>cqw</code>, <code>cqi</code> e <code>cqh</code></h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--css">CSS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Container query (tópico anterior) resolve o <em>layout</em>: o card vira grade quando o espaço cresce. Mas o tamanho da fonte, do espaçamento e do ícone dentro dele continuam fixos em <code>rem</code> — e um card dentro de uma grade larga fica com o título pequeno demais, enquanto o mesmo card numa barra lateral estreita tem o título grande demais para o espaço. Unidade de container resolve essa segunda metade do problema: o valor passa a ser relativo ao <strong>tamanho do container</strong>, não ao tamanho da tela.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* o elemento já precisa ser um container de tamanho — mesma declaração do tópico anterior */
+.coluna {
+  container-type: inline-size;
+  container-name: coluna;
+}
+
+.card__titulo {
+  /* 1cqw = 1% da largura do container .coluna, não da viewport */
+  font-size: clamp(1rem, 0.6rem + 3cqw, 1.5rem);
+}</code></pre>
+    </div>
+
+    <p>As três unidades existem porque "largura" não é sempre o eixo que importa: <code>cqw</code> é a largura do container, <code>cqh</code> é a altura, e <code>cqi</code>/<code>cqb</code> seguem o eixo de escrita (inline/block) em vez do eixo físico — o que importa só muda em texto vertical ou da direita para a esquerda. Para o uso do dia a dia, <code>cqw</code> resolve.</p>
+
+    <div class="nota">
+      <strong>Por que dentro de <code>clamp()</code>, e não sozinho:</strong> <code>font-size: 4cqw</code> puro vira ilegível no extremo — some num container de 80px, estoura num de 1200px. O <code>clamp()</code> trava um piso e um teto em <code>rem</code> (que respeita o zoom e a configuração de fonte do visitante) e deixa só a faixa do meio variar com o container. É o mesmo raciocínio da tipografia fluida com <code>vw</code>, trocando "tela" por "container".
+    </div>
+
+    <p>Onde isso aparece de verdade: o mesmo componente de card que você usa na grade principal (container largo) e reaproveita numa barra lateral ou num modal estreito (container pequeno) — sem duplicar a classe nem adicionar um breakpoint de tela que não tem nada a ver com o tamanho real do card.</p>
+  </div>
+</article>
+
+<article class="topico" id="t-container-style" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3>Container query de estilo — o filho reagindo à variável do pai</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+  <div class="topico__corpo">
+    <p>O <a href="#t-container">container query</a> de tamanho responde "qual a largura do espaço onde estou?". Existe uma segunda pergunta que o CSS também sabe responder hoje: "qual o valor desta variável lá no container?". É a container query de estilo — <code>@container style()</code> — e ela resolve um problema que até aqui só <code>:has()</code> ou classe repetida resolviam: um componente que muda de aparência conforme o contexto, sem o JavaScript escrever a mudança e sem duplicar a regra para cada contexto.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* 1. a seção declara um nome de container — não precisa de container-type
+      para consulta de estilo, só o nome */
+.secao {
+  container-name: secao;
+  --tema: claro;
+}
+.secao[data-tema="escuro"] { --tema: escuro; }
+
+/* 2. o cartão dentro da seção reage ao valor da variável lá no container,
+      não a uma classe que alguém tem que lembrar de trocar */
+@container secao style(--tema: escuro) {
+  .cartao {
+    background: #15201d;
+    color: #eef2f0;
+    border-color: color-mix(in oklch, var(--accent) 35%, transparent);
+  }
+}</code></pre>
+    </div>
+
+    <p>A diferença para resolver isso com <code>.secao--escura .cartao { }</code> é pequena no CSS, mas grande na manutenção: com classe, toda vez que o cartão aparece num contexto novo (uma seção dentro de outra, um modelo copiado para um site diferente) alguém precisa lembrar de aplicar a classe certa no lugar certo. Com <code>style()</code>, o cartão lê a variável que já está lá — a mesma variável que você provavelmente já usa para pintar o fundo da seção — e se o valor não mudar, o cartão também não muda. Uma fonte de verdade a menos para esquecer.</p>
+
+    <div class="nota"><strong>Onde isso rende no dia a dia:</strong> uma seção clara/escura alternada (o padrão zebra de landing page), um cartão de depoimento que muda de acento conforme a <code>--accent</code> local da seção, ou um componente de modelo da galeria (<code>modelos.js</code>) que precisa se adaptar ao tema da página onde foi colado, sem reescrever a regra para cada tema.</div>
+
+    <div class="nota nota--alerta"><strong>Suporte ainda é mais novo que o das container queries de tamanho.</strong> Teste no navegador do cliente antes de depender disso para algo visível de cara — confira o estado atual em <a href="https://caniuse.com/css-container-queries-style" target="_blank" rel="noopener">caniuse.com/css-container-queries-style</a> e envolva a regra em <code>@supports</code> se o visual sem ela já ficar aceitável.</div>
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>@supports (container-type: inline-size) {
+  /* aqui dentro só o navegador que já suporta container query entra */
+}</code></pre>
+    </div>
+  </div>
+</article>
+
+<article class="topico" id="t-anchor-positioning" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3>CSS anchor positioning — colar um elemento no outro, sem JavaScript</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+  <div class="topico__corpo">
+    <p>Um tooltip, um menu de opções, um painel que abre ao lado de um botão — até agora, "colado nele" sempre foi conta em JavaScript: pegar <code>getBoundingClientRect()</code> do botão, calcular top/left do painel, escutar resize e scroll para recalcular. O CSS anchor positioning faz essa conta sozinho, nativamente.</p>
+
+    <p>A ideia é simples: um elemento vira a <strong>âncora</strong> (ganha um nome), e outro elemento se posiciona <strong>em relação a essa âncora</strong>, mesmo os dois não tendo relação de pai/filho no HTML.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* 1. o botão é a âncora: ganha um nome */
+.botao-opcoes {
+  anchor-name: --menu-ancora;
+}
+
+/* 2. o painel se ancora nele, mesmo estando em outro lugar do HTML */
+.painel-opcoes {
+  position: fixed;
+  position-anchor: --menu-ancora;
+
+  /* embaixo da âncora, alinhado pela esquerda */
+  top: anchor(bottom);
+  left: anchor(left);
+}</code></pre>
+    </div>
+
+    <p>O <code>anchor()</code> lê uma borda da âncora (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>center</code>) e devolve essa posição para o elemento ancorado usar no <code>top</code>/<code>left</code>/<code>right</code>/<code>bottom</code>. Dá para somar margem com <code>calc()</code>, como em qualquer valor de CSS: <code>top: calc(anchor(bottom) + 8px)</code>.</p>
+
+    <h4><code>position-area</code> — o atalho para os nove quadrantes</h4>
+    <p>Em vez de calcular <code>top</code>/<code>left</code> na mão, <code>position-area</code> posiciona o elemento ancorado num dos nove quadrantes ao redor da âncora, parecido com uma grade 3×3:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>.painel-opcoes {
+  position: fixed;
+  position-anchor: --menu-ancora;
+  position-area: bottom span-right; /* embaixo, esticando para a direita */
+}</code></pre>
+    </div>
+
+    <div class="nota">
+      <strong>Onde isso substitui biblioteca:</strong> é exatamente o problema que o Popper.js e o Floating UI existem para resolver — posicionar tooltip, dropdown e popover perto de um elemento de referência, inclusive virando de lado quando bate na borda da tela (isso o CSS anchor positioning também resolve, com <code>position-try-fallbacks</code>, mas é assunto para quando o básico já estiver redondo). Para um painel simples, anchor positioning tira a dependência inteira.
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>Ainda não é suporte universal:</strong> teste com <code>@supports (anchor-name: --x)</code> e tenha um <code>position: absolute</code> com valor fixo como fallback antes de depender disso em produção. E o nome da âncora (<code>--menu-ancora</code>) é um identificador CSS, não uma variável — não confunda com <code>var(--cor)</code>.
+    </div>
+  </div>
+</article>
 
       <article class="topico" id="t-aninhamento" data-marca="novo">
         <div class="topico__cabeca">
@@ -1746,6 +2496,53 @@ body:has(.menu-painel.is-aberto) {
         </div>
       </article>
 
+<article class="topico" id="t-scope" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3><code>@scope</code> — limitar onde uma regra vale</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+  <div class="topico__corpo">
+    <p>Toda regra de CSS vale para a página inteira, a não ser que o seletor seja específico o bastante para não vazar. É por isso que existe BEM, é por isso que o <code>.m-</code> dos modelos da galeria existe — prefixo de classe é, na prática, escopo manual. O <code>@scope</code> faz o mesmo trabalho sem prefixo: a regra só vale dentro do elemento que você marcar como raiz.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* sem @scope: ".titulo" aqui pega QUALQUER .titulo da página */
+.card .titulo { font-weight: 600; }
+
+/* com @scope: só o .titulo que está dentro de .card */
+@scope (.card) {
+  .titulo { font-weight: 600; }
+  img { border-radius: var(--raio); }
+}</code></pre>
+    </div>
+
+    <p>A diferença fica clara quando você cola um bloco pronto — um modelo da galeria, um trecho que um cliente já tinha no site — dentro de uma página que já tem CSS escrito. Sem <code>@scope</code>, um <code>img</code> ou um <code>.titulo</code> solto no bloco colado estiliza imagem e título de todo o resto da página também. Com <code>@scope</code>, o seletor sem classe some na porta de saída do bloco.</p>
+
+    <h4>Limitando os dois lados: <code>to</code></h4>
+    <p><code>@scope (.card) to (.card__corpo)</code> faz a regra valer de <code>.card</code> até <code>.card__corpo</code>, sem entrar dentro dele. Serve para um componente que tem outro componente aninhado e você não quer que o estilo do de fora vaze para o de dentro:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* estiliza o texto do card, mas para na borda de um card-dentro-do-card */
+@scope (.card) to (.card) {
+  p { color: var(--texto-fraco); }
+}</code></pre>
+    </div>
+
+    <h4><code>:scope</code> dentro da regra</h4>
+    <p>Dentro do bloco, <code>:scope</code> aponta para o próprio elemento-raiz — útil para estilizar a raiz diferente dos filhos sem repetir o seletor de fora:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>@scope (.alerta) {
+  :scope { padding: 16px; border-left: 3px solid var(--accent); }
+  strong { color: var(--accent); }
+}</code></pre>
+    </div>
+
+    <div class="nota"><strong>Também resolve especificidade, de um jeito diferente do <code>@layer</code>:</strong> uma regra dentro de <code>@scope</code> perde empate de especificidade por proximidade — a raiz mais próxima do elemento vence, não a ordem de quem foi escrita por último no arquivo. Para decidir qual regra de camadas diferentes vence, o <code>@layer</code> continua sendo a ferramenta (<a href="#t-aninhamento">Aninhamento nativo e @layer</a>); para limitar onde um seletor solto pode pegar, é <code>@scope</code>.</div>
+
+    <p>Onde isso rende mais no dia a dia: a seção de modelos (<code>modelos.js</code>) já isola o CSS de cada seção num <code>&lt;iframe srcdoc&gt;</code> para não vazar para a galeria — o <code>@scope</code> é a versão que resolve o mesmo problema sem precisar de um iframe, quando o bloco vai direto para dentro do site do cliente e você não controla todo o CSS que já existe ali.</p>
+  </div>
+</article>
+
       <article class="topico" id="t-cores" data-marca="novo">
         <div class="topico__cabeca">
           <h3>Cores modernas: <code>oklch()</code> e <code>color-mix()</code></h3>
@@ -1783,6 +2580,36 @@ body:has(.menu-painel.is-aberto) {
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-field-sizing" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3><code>field-sizing: content</code> — a textarea que cresce com o texto</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--css">CSS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Uma <code>&lt;textarea&gt;</code> de formulário de contato tem dois problemas de sempre: ou ela nasce pequena e a pessoa digita rolando dentro de uma caixinha, ou ela nasce grande e enche de espaço vazio uma mensagem curta. O jeito de resolver sempre foi JavaScript: um listener no <code>input</code> que zera o <code>height</code>, lê <code>scrollHeight</code> e aplica de volta como altura — funciona, mas é código só para isso, e quebra se alguém colar um texto enorme de uma vez.</p>
+
+    <p><code>field-sizing: content</code> faz a caixa crescer com o conteúdo sem nenhuma linha de JavaScript — o elemento passa a se comportar como uma <code>&lt;div contenteditable&gt;</code>, que já cresce com o que tem dentro.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>textarea {
+  field-sizing: content;
+  min-height: 3lh;
+  max-height: 10lh;
+}</code></pre>
+    </div>
+
+    <p><code>min-height</code> e <code>max-height</code> continuam valendo com <code>field-sizing: content</code> — é o que evita a textarea nascer com uma linha só ou crescer até sair da tela. A unidade <code>lh</code> (line height) é a certa aqui: "no mínimo 3 linhas, no máximo 10", em vez de um pixel fixo que não acompanha o tamanho da fonte.</p>
+
+    <p>O mesmo <code>field-sizing: content</code> funciona em <code>&lt;input&gt;</code> de texto e em <code>&lt;select&gt;</code>: um campo de busca ou um <code>&lt;select&gt;</code> com opções curtas deixa de ter a largura genérica do navegador e passa a caber no que tem dentro — útil num filtro pequeno dentro de um formulário, não numa textarea de mensagem.</p>
+
+    <div class="nota nota--alerta">
+      <strong>Nem todo navegador aplica isso ainda.</strong> Onde não é reconhecido, a propriedade é ignorada e a textarea volta ao tamanho fixo de sempre — não quebra o formulário, só não cresce. Trate como melhoria progressiva: defina <code>rows</code> no HTML como estava antes, e deixe <code>field-sizing: content</code> como a camada de cima para quem já suporta. Quem quiser condicionar outro CSS a isso tem o <code>@supports (field-sizing: content) { ... }</code> (tópico pendente nesta pasta, <code>_atualizacoes/2026-10-26-supports-feature-query.html</code>).
+    </div>
+  </div>
+</article>
 
       <article class="topico" id="t-modo-escuro" data-marca="novo" data-desde="2026-09-21">
         <div class="topico__cabeca">
@@ -1886,6 +2713,140 @@ if (botao) {
         </div>
       </article>
 
+<article class="topico" id="t-supports" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3>@supports — testar se o navegador aceita antes de usar</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+  <div class="topico__corpo">
+    <p>
+      Esta trilha mesma já mostrou <code>:has()</code>, container queries, <code>oklch()</code>,
+      <code>color-mix()</code> e <code>light-dark()</code> — todos recursos que não existiam há
+      poucos anos. CSS inválido ou não suportado não gera erro nenhum: o navegador simplesmente
+      ignora a declaração e segue para a próxima. Isso é ótimo para não travar a página, mas péssimo
+      para quem quer decidir o que acontece quando o recurso falta — sem saber, não dá para decidir.
+      <code>@supports</code> resolve isso: é um <code>if</code> para CSS.
+    </p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* o plano A: cor moderna, derivada do token da marca */
+.aviso { background: color-mix(in srgb, var(--marca) 15%, transparent); }
+
+/* o plano B: só entra se o navegador NÃO entender color-mix() */
+@supports not (background: color-mix(in srgb, red 10%, blue)) {
+  .aviso { background: rgba(122, 28, 48, 0.15); }
+}</code></pre>
+    </div>
+
+    <p>
+      O teste é sobre a <strong>declaração inteira</strong>, não sobre o nome da propriedade — por
+      isso o valor dentro dos parênteses precisa ser uma declaração CSS válida, com uma propriedade
+      e um valor de exemplo. Testar <code>(color-mix: red)</code> não funciona; o nome da
+      propriedade ali é <code>background</code> (ou qualquer propriedade que aceite cor), não
+      <code>color-mix</code>.
+    </p>
+
+    <h4>Combinando mais de um recurso</h4>
+    <p>
+      <code>and</code>, <code>or</code> e <code>not</code> encadeiam condições, do mesmo jeito que
+      numa media query:
+    </p>
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>@supports (display: grid) and (gap: 1px) {
+  .grade { display: grid; gap: var(--espaco); }
+}
+
+@supports selector(:has(a)) {
+  .cartao:has(img) { padding-top: 0; }
+}</code></pre>
+    </div>
+    <p>
+      <code>selector()</code> é a forma de testar um <em>seletor</em> em vez de uma propriedade —
+      necessária para recursos como <code>:has()</code>, que não é uma declaração de propriedade e
+      valor.
+    </p>
+
+    <h4>O mesmo teste em JavaScript: <code>CSS.supports()</code></h4>
+    <p>
+      Quando a decisão não é só visual — por exemplo, escolher entre duas implementações de uma
+      ferramenta, ou decidir se vale a pena montar um <code>IntersectionObserver</code> manual — o
+      teste equivalente existe no JavaScript, com a mesma sintaxe de condição:
+    </p>
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div>
+      <pre><code>if (CSS.supports('selector(:has(a))')) {
+  // o navegador aceita :has() — nada a fazer, o CSS já cobre
+} else {
+  // navegador antigo: o JS assume o trabalho que o :has() faria
+  document.querySelectorAll('.cartao').forEach((cartao) => {
+    if (cartao.querySelector('img')) cartao.classList.add('cartao--com-foto');
+  });
+}</code></pre>
+    </div>
+
+    <div class="nota">
+      <strong>Quando vale o esforço:</strong> um recurso puramente estético (o <code>oklch()</code>
+      de uma cor, o desfoque de um <code>backdrop-filter</code>) quase sempre pode ficar sem plano B
+      — o navegador sem suporte mostra uma versão mais simples e ninguém nota. Vale escrever o
+      <code>@supports</code> quando a falta do recurso <strong>quebra</strong> alguma coisa: layout
+      que soma ou empilha errado sem <code>grid</code>, texto ilegível sem o fundo translúcido que o
+      <code>backdrop-filter</code> deveria escurecer. Nos outros casos, checar o suporte atual em
+      caniuse.com antes de decidir já resolve — nem todo recurso novo precisa de rede de segurança.
+    </div>
+  </div>
+</article>
+
+<article class="topico" id="t-backdrop-filter" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca"><h3>backdrop-filter — desfocar o que está atrás, não o elemento</h3><span class="tag tag--novo">Novo</span></div>
+  <div class="topico__corpo">
+    <p>
+      <code>filter</code> desfoca o elemento e tudo que está dentro dele. <code>backdrop-filter</code>
+      desfoca o que está <strong>atrás</strong> — o fundo continua visível por uma camada de vidro, não
+      por uma camada borrada. É o efeito de cabeçalho fixo, barra lateral ou modal que deixa o conteúdo
+      por baixo legível em formato embaçado, em vez de escondido atrás de uma cor sólida.
+    </p>
+    <p>
+      Para o desfoque aparecer, o fundo do elemento precisa deixar passar alguma coisa — cor sólida
+      não tem nada atrás dela para desfocar:
+    </p>
+    <div class="bloco-codigo">
+      <pre><code>.cabecalho {
+  position: fixed;
+  inset: 0 0 auto 0;
+  background: rgb(10 15 14 / 0.72); /* translúcido, não sólido */
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px); /* Safari ainda pede o prefixo */
+}</code></pre>
+    </div>
+    <p>
+      É exatamente o que o cabeçalho deste site faz: o fundo é uma cor com alfa, não opaca, e o
+      <code>backdrop-filter: blur()</code> borra o conteúdo da página rolando por baixo. A pegadinha
+      é a caixa: <code>backdrop-filter</code> só vê o que está atrás do seu <strong>próprio</strong>
+      contexto de empilhamento. Um painel de menu com <code>position: fixed</code> solto dentro de
+      um cabeçalho que também usa a propriedade precisa ficar dentro do mesmo elemento que a declara
+      — não um irmão nem um filho de outra caixa — senão ele desfoca o cabeçalho em vez da página, ou
+      simplesmente não desfoca nada.
+    </p>
+    <p>
+      Quando o navegador não suporta (hoje é raro, mas ainda existe), o elemento fica com o fundo
+      translúcido e sem o desfoque — legível, só sem o efeito de vidro. Para decidir algo diferente
+      nesse caso, dá para testar com <code>@supports</code>:
+    </p>
+    <div class="bloco-codigo">
+      <pre><code>@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cabecalho {
+    background: rgb(10 15 14 / 0.94); /* sem desfoque, sobe a opacidade pra compensar */
+  }
+}</code></pre>
+    </div>
+    <p>
+      Custo: o navegador recalcula o desfoque a cada frame em que o conteúdo atrás dele muda —
+      normalmente ao rolar a página. Num elemento fixo sobre uma página comum isso não pesa; a
+      cautela vale para desfoque aplicado a algo que já está animando (um cartão que arrasta, uma
+      lista rolando dentro de si mesma), onde dois custos de repintura se somam.
+    </p>
+  </div>
+</article>
+
       <article class="topico" id="t-scroll-css" data-marca="novo">
         <div class="topico__cabeca">
           <h3>Animação por rolagem sem JavaScript</h3>
@@ -1957,6 +2918,55 @@ if (botao) {
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-overscroll" data-marca="novo" data-desde="2026-12-07">
+  <div class="topico__cabeca">
+    <h3>CSS <code>overscroll-behavior</code> — trava a rolagem dentro da caixa</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--css">CSS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Abre o menu do celular, rola a lista de links até o fim — e a página de fundo continua rolando junto, por baixo do painel. Ou abre um <code>&lt;dialog&gt;</code> com texto longo, chega no final do conteúdo e o resto do dedo na tela arrasta o site inteiro. Isso é <em>scroll chaining</em>: quando um elemento com rolagem própria chega ao limite, o navegador passa o restante do gesto para o elemento pai. <code>overscroll-behavior</code> corta essa passagem.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* o painel do menu mobile (este site tem um: .navmenu__painel) */
+.navmenu__painel {
+  overflow-y: auto;
+  overscroll-behavior-y: contain; /* para aqui — não empurra a página de fundo */
+}
+
+/* mesma ideia num modal ou numa gaveta lateral */
+dialog,
+.gaveta {
+  overscroll-behavior: contain;
+}</code></pre>
+    </div>
+
+    <p><code>contain</code> deixa a rolagem acontecer normalmente dentro do elemento, mas impede que o gesto "vaze" para o que está por baixo quando chega ao topo ou ao fim. <code>none</code> faz o mesmo e também desliga o efeito visual de limite (a bolha elástica do iOS, o "puxão" do Android) — geralmente <code>contain</code> basta, e é o que preserva o retorno visual de "chegou ao fim" sem o efeito colateral de arrastar a página de trás.</p>
+
+    <div class="tabela-caixa">
+      <table>
+        <thead><tr><th>Valor</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><code>auto</code></td><td>Padrão do navegador — a rolagem vaza para o elemento pai</td></tr>
+          <tr><td><code>contain</code></td><td>Trava o vazamento, mantém o efeito elástico/puxão só dentro da caixa</td></tr>
+          <tr><td><code>none</code></td><td>Trava o vazamento e também desliga o efeito elástico/puxão</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="nota">
+      <strong>Dá para separar eixo:</strong> <code>overscroll-behavior-x</code> e <code>overscroll-behavior-y</code> controlam horizontal e vertical de forma independente — útil num carrossel que rola na horizontal dentro de uma página que rola na vertical, para a chegada ao fim do carrossel não tentar rolar a página para baixo.
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>Não use em <code>html</code> ou <code>body</code> sem motivo forte.</strong> <code>overscroll-behavior-y: contain</code> ali desliga o puxão-para-atualizar (pull-to-refresh) do Chrome Android na página inteira — as pessoas esperam esse gesto num site comum. A propriedade é para caixas com rolagem própria (menu, modal, gaveta, carrossel), não para a página toda.
+    </div>
+
+    <p>Suporte: todos os navegadores atuais, incluindo Safari desde 2021. Sem risco de degradação — onde não suportar, volta a ser o comportamento padrão de sempre (a rolagem vaza, como hoje).</p>
+  </div>
+</article>
 </section>
 
 <nav class="passo" aria-label="Navegar entre trilhas">

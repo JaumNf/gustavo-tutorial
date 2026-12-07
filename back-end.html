@@ -114,6 +114,7 @@
 <li><a href="#t-sl-segredo">Variáveis de ambiente — onde mora o segredo</a></li>
 <li><a href="#t-sl-email">Enviar e-mail de verdade</a></li>
 <li><a href="#t-sl-cors">CORS — o erro que todo mundo encontra</a></li>
+<li><a href="#t-sl-streaming">Resposta chegando aos poucos (streaming)</a></li>
 <li><a href="#t-sl-limites">Limites, custo e partida a frio</a></li>
 <li><a href="#t-sl-quando">Quando não usar</a></li>
 </ol>
@@ -161,7 +162,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 32 tópicos</span>
+<span>6 partes · 33 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -409,6 +410,39 @@ res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
 res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 if (req.method === 'OPTIONS') return res.status(200).end();   // o preflight</code></pre></div>
 <div class="nota"><strong>Nunca use <code>Allow-Origin: *</code> numa função que faz algo</strong> — enviar e-mail, gravar dado, gastar sua cota. Você está autorizando qualquer site do mundo a usar sua função às suas custas. Liste o domínio, e só ele.</div>
+</div>
+</article>
+
+<article class="topico" id="t-sl-streaming" data-marca="novo" data-desde="2026-12-07">
+<div class="topico__cabeca"><h3>Resposta chegando aos poucos (streaming)</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>Função que chama uma IA generativa ou qualquer serviço lento tem um problema: o visitante olha pra tela vazia até a resposta inteira voltar. Streaming resolve mostrando o texto <strong>conforme ele chega</strong>, pedaço por pedaço — é assim que o painel de IA deste site funciona.</p>
+<p>No servidor (função Node na Vercel), em vez de montar a resposta inteira e devolver de uma vez, você escreve no <code>response</code> a cada pedaço que chega da API de origem:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div><pre><code>// api/perguntar.mjs — a função recebe um stream da IA e repassa ao navegador
+export default async function handler(req, res) {
+  const resposta = await fetch(URL_DA_IA, { method: 'POST', body: JSON.stringify(corpo) });
+
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Transfer-Encoding', 'chunked');
+
+  for await (const pedaco of resposta.body) {
+    res.write(pedaco);   // manda pro navegador no instante em que chega
+  }
+  res.end();
+}</code></pre></div>
+<p>No navegador, <code>fetch</code> comum já devolve o corpo como <code>ReadableStream</code> — não precisa de biblioteca nem de <code>EventSource</code> para ler aos poucos:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div><pre><code>const resposta = await fetch('/api/perguntar', { method: 'POST', body: JSON.stringify(dados) });
+const leitor = resposta.body.getReader();
+const decodificador = new TextDecoder();
+let textoTodo = '';
+
+while (true) {
+  const { done, value } = await leitor.read();
+  if (done) break;
+  textoTodo += decodificador.decode(value, { stream: true });
+  elemento.textContent = textoTodo;   // atualiza a tela a cada pedaço
+}</code></pre></div>
+<div class="nota"><strong>Streaming não é CORS nem autenticação à parte</strong> — segue as mesmas regras do tópico anterior. E não serve pra tudo: se a resposta já volta inteira e rápido (uma consulta de CEP, um cálculo), escrever aos poucos só complica o código sem o visitante notar diferença. O ganho real é quando a origem (IA generativa, exportação grande) já entrega em partes e a espera pelo todo seria perceptível.</div>
 </div>
 </article>
 
