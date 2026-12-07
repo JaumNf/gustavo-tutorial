@@ -1,9 +1,9 @@
-# eleva aprender
+# eleva — área de estudo
 
 Material de estudo de desenvolvimento web em português, escrito por Gustavo (Campo Grande, MS),
 mais as ferramentas que ele usa durante o trabalho de cliente.
 
-Desde 7 dez 2026 chama-se **eleva aprender** (antes, Gustavo Tutorial) e é a área de estudo da eleva,
+Desde 7 dez 2026 o site é a área de estudo da **eleva** (antes, Gustavo Tutorial), com a identidade dela: símbolo, Sora, #0A0A0A e verde-limão #C8FF3D (ver `DESIGN.md`). É a área de estudo da eleva,
 a empresa de sites do Gustavo. A equipe acessa em https://elevacode.vercel.app/adm, com login: o site da
 eleva (repositório JaumNf/eleva-site) confere a sessão e busca estas páginas no projeto `gustavo-tutorial`
 da Vercel. O endereço https://gustavo-tutorial.vercel.app/ ficou trancado pela Vercel Authentication e só
@@ -97,7 +97,7 @@ Estes três são saída de script. Editar à mão significa perder a alteração
 O cabeçalho é uma linha só, de 48px, igual em toda página: marca à esquerda, menu e alternador no
 centro exato (absoluto a partir de 561px), busca e tema à direita. O `.topo__interno` usa
 `display: contents` para marca e botões entrarem na mesma linha do `<nav>`. Não tem rótulo de posição
-nem cor de área: o site tem **um acento só** (`--accent`, teal), e a área em que se está aparece
+nem cor de área: o site tem **um acento só** (`--accent`, o verde-limão da eleva; texto sobre ele usa `--on-accent`), e a área em que se está aparece
 apenas na pílula ativa do alternador (`.modo.is-atual`). O topo some ao descer e volta depois de ~0,3s
 subindo (`SUBIDA` e `PAUSA` no `app.js`). O filtro Tudo/Revisão/Novo das trilhas mora na abertura, não no topo.
 
@@ -131,7 +131,7 @@ edite a lista `GRUPOS` dentro dele e rode — nunca edite o `<nav class="navmenu
 diretamente, porque a próxima execução sobrescreve. O mapa `PAGINA` controla qual link fica
 marcado como atual em cada arquivo (o segundo valor, o antigo rótulo de posição, não aparece mais); `MODO` controla se a página
 pertence à área de estudo ou à de trabalho, e dele saem **três** coisas geradas: o alternador no
-topo, o `data-modo` do `<body>` e a `<meta name="theme-color">` (`#0B1211` no hub, `#F4F6F4` no resto).
+topo, o `data-modo` do `<body>` e a `<meta name="theme-color">` (`#0A0A0A` no hub, `#F5F5F0` no resto).
 Nenhum dos três se edita à mão.
 
 Os grupos do menu são cinco — Construção, Captação e Vendas, Método, Trabalhar e Sobre o site — e o

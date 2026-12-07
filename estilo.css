@@ -3,16 +3,17 @@
      TOKENS — paleta clara na :root, redefinida para escuro abaixo
      ============================================================ */
   :root {
-    --ground:      #F4F6F4;
+    --ground:      #F5F5F0;
     --surface:     #FFFFFF;
     --surface-2:   #ECEFEC;
-    --ink:         #131E1D;
-    --ink-soft:    #3B4B49;
-    --muted:       #5F6E6B;
-    --line:        #D5DBD8;
-    --line-soft:   #E4E8E5;
-    --accent:      #0D6B62;
-    --accent-soft: #E0EFEC;
+    --ink:         #0A0A0A;
+    --ink-soft:    #3A3A36;
+    --muted:       #5E5E5A;
+    --line:        #DCDCD5;
+    --line-soft:   #EBEBE5;
+    --accent:      #4F7D00;
+    --on-accent:   #FFFFFF;
+    --accent-soft: #EEF4DC;
 
     /* Cores das três camadas — vindas do próprio mundo do assunto */
     --html:        #B8461F;
@@ -22,28 +23,29 @@
     --js:          #7E6000;
     --js-bg:       #F7F0D9;
 
-    --code-bg:     #14201F;
+    --code-bg:     #141414;
     --code-ink:    #DCE5E2;
-    --code-line:   #2A3A38;
+    --code-line:   #262626;
 
     --radius: 3px;
-    --font-display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Sora', 'Helvetica Neue', Arial, sans-serif;
     --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --ground:      #0D1514;
-      --surface:     #141F1E;
+      --ground:      #0A0A0A;
+      --surface:     #141414;
       --surface-2:   #1B2726;
-      --ink:         #E7EDEB;
-      --ink-soft:    #C0CCC9;
-      --muted:       #93A19E;
-      --line:        #293937;
-      --line-soft:   #1F2C2B;
-      --accent:      #45C8BA;
-      --accent-soft: #10312E;
+      --ink:         #FFFFFF;
+      --ink-soft:    #CFCFCF;
+      --muted:       #999999;
+      --line:        #262626;
+      --line-soft:   #1A1A1A;
+      --accent:      #C8FF3D;
+      --on-accent:   #0A0A0A;
+      --accent-soft: #1B2208;
 
       --html:        #EB8055;
       --html-bg:     #2E1810;
@@ -52,23 +54,24 @@
       --js:          #DFC04A;
       --js-bg:       #2B2408;
 
-      --code-bg:     #0A100F;
+      --code-bg:     #0F0F0F;
       --code-ink:    #D3DEDB;
-      --code-line:   #223230;
+      --code-line:   #262626;
     }
   }
 
   :root[data-theme="dark"] {
-    --ground:      #0D1514;
-    --surface:     #141F1E;
+    --ground:      #0A0A0A;
+    --surface:     #141414;
     --surface-2:   #1B2726;
-    --ink:         #E7EDEB;
-    --ink-soft:    #C0CCC9;
-    --muted:       #93A19E;
-    --line:        #293937;
-    --line-soft:   #1F2C2B;
-    --accent:      #45C8BA;
-    --accent-soft: #10312E;
+    --ink:         #FFFFFF;
+    --ink-soft:    #CFCFCF;
+    --muted:       #999999;
+    --line:        #262626;
+    --line-soft:   #1A1A1A;
+    --accent:      #C8FF3D;
+      --on-accent:   #0A0A0A;
+    --accent-soft: #1B2208;
 
     --html:        #EB8055;
     --html-bg:     #2E1810;
@@ -77,9 +80,9 @@
     --js:          #DFC04A;
     --js-bg:       #2B2408;
 
-    --code-bg:     #0A100F;
+    --code-bg:     #0F0F0F;
     --code-ink:    #D3DEDB;
-    --code-line:   #223230;
+    --code-line:   #262626;
   }
 
   /* ============================================================
@@ -203,10 +206,10 @@
   }
 
   .marca__selo {
-    width: 22px; height: 22px;
-    border-radius: 2px;
-    background: var(--accent);
-    color: var(--ground);
+    width: 20px; height: 23px;
+    border-radius: 0;
+    background: none;
+    color: var(--accent);
     display: grid;
     place-items: center;
     font-size: 11px;
@@ -238,7 +241,7 @@
   }
   .filtro[aria-pressed="true"] {
     background: var(--accent);
-    color: var(--surface);
+    color: var(--on-accent);
   }
   .filtro { transition: color .15s ease, background-color .15s ease, transform .16s cubic-bezier(.23, 1, .32, 1); }
   .filtro:active { transform: scale(.97); }
@@ -471,7 +474,7 @@
   .topico.is-estudado .marcar {
     background: var(--accent);
     border-color: var(--accent);
-    color: var(--surface);
+    color: var(--on-accent);
   }
   .topico.is-estudado h3 { color: var(--muted); }
 
@@ -935,18 +938,19 @@
    Nos dois temas. Nada de decoração: a frase é o desenho, e a barra de baixo
    (busca + as duas áreas) é o caminho — como numa barra de filtros. */
 .hub {
-  --hub-fundo: #0B1211; --hub-tinta: #EEF3F1; --hub-fraco: #9DAEAA;
-  --hub-linha: rgb(238 243 241 / .14); --hub-teal: #45C8BA;
+  --hub-fundo: #0A0A0A; --hub-tinta: #FFFFFF; --hub-fraco: #999999;
+  --hub-linha: rgb(255 255 255 / .14); --hub-teal: #C8FF3D;
   min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto;
   padding: 0 max(20px, calc((100% - 1320px) / 2));
   background: var(--hub-fundo); color: var(--hub-tinta);
 }
-.hub ::selection { background: rgb(69 200 186 / .35); color: var(--hub-tinta); }
+.hub ::selection { background: rgb(200 255 61 / .35); color: var(--hub-tinta); }
 .hub :focus-visible { outline-color: var(--hub-teal); }
 .hub__topo { display: flex; align-items: center; gap: 28px; min-height: 68px; }
 .hub__marca { color: var(--hub-tinta); margin-right: auto; }
 .hub__marca span:last-child { display: inline; }
-.hub .marca__selo { background: var(--hub-teal); color: var(--hub-fundo); }
+.hub .marca__selo { background: none; color: var(--hub-teal); }
+.marca__selo svg { width: 100%; height: 100%; display: block; fill: currentColor; }
 .hub__nav { display: flex; gap: 26px; }
 .hub__nav a {
   font-family: var(--font-display); font-size: 14.5px; font-weight: 600;
@@ -1000,12 +1004,12 @@
   transition: transform .25s cubic-bezier(.23, 1, .32, 1);
 }
 /* a porta de estudo é o botão cheio da barra: o caminho de quem chega pela primeira vez */
-.hub__porta--estudo { background: var(--hub-teal); color: #05201C; }
-.hub__porta--estudo .hub__porta-meta { color: rgb(5 32 28 / .72); }
+.hub__porta--estudo { background: var(--hub-teal); color: #0A0A0A; }
+.hub__porta--estudo .hub__porta-meta { color: rgb(10 10 10 / .74); }
 .hub__porta--estudo:focus-visible { outline-color: var(--hub-tinta); outline-offset: -4px; }
 @media (hover: hover) and (pointer: fine) {
   .hub__porta--estudo:hover { background: #5DD3C6; }
-  .hub__porta--trabalho:hover { background: rgb(238 243 241 / .05); }
+  .hub__porta--trabalho:hover { background: rgb(255 255 255 / .05); }
   .hub__porta:hover .hub__porta-seta { transform: translateX(5px); }
 }
 
@@ -1031,7 +1035,7 @@
 
 .cta {
   --cta-cor: var(--accent);
-  --cta-tinta: var(--surface);
+  --cta-tinta: var(--on-accent);
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 50px; padding: 0 22px 0 24px;
@@ -1181,7 +1185,7 @@
 @media (hover: hover) and (pointer: fine) {
   .ger__tipo:hover { border-color: var(--accent); color: var(--accent); }
 }
-.ger__tipo[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.ger__tipo[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .ger { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 26px; align-items: start; }
 
@@ -1294,9 +1298,9 @@
   .vitrine__palco {
     position: relative; overflow: hidden;
     height: 290px; display: grid; place-items: center;
-    border: 1px solid #1F2B29; border-radius: 6px;
+    border: 1px solid #262626; border-radius: 6px;
     color: #E7EDEB;
-    background-color: #0B1211;
+    background-color: #0A0A0A;
     background-image:
       radial-gradient(60% 70% at 50% 45%, color-mix(in srgb, var(--vx-destaque) 12%, transparent), transparent 70%),
       radial-gradient(circle, rgb(255 255 255 / .07) 1px, transparent 1.2px);
@@ -1317,7 +1321,7 @@
   .vitrine__chip { text-transform: none; letter-spacing: 0; font-weight: 400; padding: 6px 9px; }
   .vitrine__botao:active, .vitrine__chip:active { transform: scale(.97); }
   .vitrine__botao[aria-pressed="true"], .vitrine__chip[aria-pressed="true"] {
-    background: var(--vx-destaque); color: #0B1211; border-color: transparent;
+    background: var(--vx-destaque); color: #0A0A0A; border-color: transparent;
   }
   @media (hover: hover) and (pointer: fine) {
     .vitrine__botao:hover, .vitrine__chip:hover { border-color: var(--vx-destaque); }
@@ -1368,7 +1372,7 @@
   }
   .vx-flex span, .vx-grade span {
     display: grid; place-items: center; border-radius: 5px;
-    background: var(--vx-destaque); color: #0B1211;
+    background: var(--vx-destaque); color: #0A0A0A;
     font-family: var(--font-mono); font-size: 13px; font-weight: 700;
   }
   .vx-flex span { width: 52px; height: 52px; }
@@ -1447,7 +1451,7 @@
   /* encadeamento */
   .vx-pontos { display: grid; grid-template-columns: repeat(7, 26px); gap: 12px; margin-top: -26px; }
   .vx-pontos i { width: 26px; height: 26px; border-radius: 6px; background: var(--vx-destaque); }
-  .vx-pontos i:nth-child(3n) { background: color-mix(in srgb, var(--vx-destaque) 60%, #0B1211); }
+  .vx-pontos i:nth-child(3n) { background: color-mix(in srgb, var(--vx-destaque) 60%, #0A0A0A); }
 
   /* reveal */
   .vx-revela { display: grid; gap: 12px; align-content: start; padding-bottom: 40px; }
@@ -1488,7 +1492,7 @@
   .vx-botao {
     font-family: var(--font-display); font-size: 15px; font-weight: 700;
     padding: 13px 22px; border: 0; border-radius: 6px; cursor: pointer;
-    background: var(--vx-destaque); color: #0B1211;
+    background: var(--vx-destaque); color: #0A0A0A;
   }
   .vx-botao--com { transition: transform .15s cubic-bezier(.4, 0, .2, 1), background-color .2s ease; }
   @media (hover: hover) and (pointer: fine) { .vx-botao--com:hover { transform: translateY(-2px); } }
@@ -1538,14 +1542,14 @@
   .vitrine__palco:has(.vx-arrastavel) { overflow: hidden; }
   .vx-arrastavel {
     width: 118px; height: 118px; display: grid; place-items: center; border-radius: 16px;
-    background: var(--vx-destaque); color: #0B1211; cursor: grab; touch-action: none; user-select: none;
+    background: var(--vx-destaque); color: #0A0A0A; cursor: grab; touch-action: none; user-select: none;
     font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
     box-shadow: 0 10px 30px -10px rgb(0 0 0 / .6);
     transition: box-shadow .2s ease;
   }
   .vx-arrastavel.is-arrastando { cursor: grabbing; box-shadow: 0 22px 44px -12px rgb(0 0 0 / .75); }
 
-  .vitrine__botao--principal { background: var(--vx-destaque); color: #0B1211; border-color: transparent; }
+  .vitrine__botao--principal { background: var(--vx-destaque); color: #0A0A0A; border-color: transparent; }
 
   /* ===== o exemplo grande demais vira cartão ao lado do texto ===== */
   .exemplos__abrir { display: none; }
@@ -1941,7 +1945,7 @@
     transition: border-color .18s, background .18s;
   }
   .erro404__links a:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-  .erro404__links a.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .erro404__links a.principal { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .erro404__links a.principal:hover { opacity: .9; color: #fff; }
 
   /* ============================================================
@@ -2092,7 +2096,7 @@
   .v-plano * { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
   .v-hier h4 { font-family: var(--font-display); font-size: 25px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 7px; color: var(--ink); }
   .v-hier p  { font-family: var(--font-display); font-size: 13.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
-  .v-hier__cta { display: inline-block; font-family: var(--font-display); font-size: 13px; font-weight: 700; color: #fff; background: var(--accent); padding: 9px 15px; border-radius: 2px; }
+  .v-hier__cta { display: inline-block; font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--on-accent); background: var(--accent); padding: 9px 15px; border-radius: 2px; }
   .v-carnaval { display: grid; gap: 7px; }
   .v-carnaval span { font-family: var(--font-display); font-size: 13px; font-weight: 700; padding: 7px 10px; color: #fff; border-radius: 2px; }
   .v-centro { text-align: center; }
@@ -2434,7 +2438,7 @@
   }
   /* família e pesos andam em par */
   #fer-fonte .ferr__grade { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  #fer-fonte .ferr__botao-amostra { background: var(--accent); color: var(--surface); }
+  #fer-fonte .ferr__botao-amostra { background: var(--accent); color: var(--on-accent); }
 
   .ferr__botao-amostra {
     display: inline-block; font-family: var(--font-display); font-size: 14px; font-weight: 700;
@@ -2846,7 +2850,7 @@
   display: inline-flex; align-items: center; gap: 7px;
   font-family: var(--font-display); font-size: 12px; font-weight: 700;
   letter-spacing: .01em; white-space: nowrap;
-  color: var(--surface); background: var(--accent);
+  color: var(--on-accent); background: var(--accent);
   border-radius: 999px; padding: 4px 10px 4px 9px;
 }
 .selo-recente::before,
@@ -2904,7 +2908,7 @@
    Painel escuro sempre, como os blocos de código: o modelo é
    desenhado para fundo escuro, e a cor de destaque vem de --m-destaque.
    ============================================================ */
-.modelos { --m-destaque: #45C8BA; }
+.modelos { --m-destaque: #C8FF3D; }
 /* a prévia usa a mesma fonte do arquivo copiado: o que se vê é o que se leva */
 .mod-cel__palco, .mod-janela__palco { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.4; }
 .mod-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin: 40px 0 18px; }
@@ -2975,7 +2979,7 @@
   width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0;
   border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: var(--ink);
   box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5);
-  --m-destaque: #45C8BA;
+  --m-destaque: #C8FF3D;
 }
 .mod-janela[open] { animation: modal-entra .22s cubic-bezier(.23, 1, .32, 1); }
 .mod-janela::backdrop { background: rgb(8 12 12 / .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
@@ -2995,7 +2999,7 @@
 .mod-janela__palco {
   position: relative; margin: 16px 22px 0; height: 320px; display: grid; place-items: center; padding: 16px;
   border-radius: 8px; overflow: hidden; contain: layout paint;
-  background-color: #0B1211; color: #E7EDEB;
+  background-color: #0A0A0A; color: #E7EDEB;
   background-image: radial-gradient(circle, rgb(255 255 255 / .06) 1px, transparent 1.2px); background-size: 18px 18px;
 }
 .mod-janela__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 22px 0; }

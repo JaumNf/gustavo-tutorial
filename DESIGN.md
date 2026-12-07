@@ -1,14 +1,14 @@
-# DESIGN.md — eleva aprender
+# DESIGN.md — eleva (área de estudo)
 
-O sistema visual do site depois do redesenho de setembro de 2026. As referências foram motion.dev e
+Desde 7 dez 2026 o site usa a identidade da eleva: o símbolo da marca, a fonte Sora nos títulos, o fundo #0A0A0A e o verde-limão #C8FF3D (os mesmos do site da eleva, em C:\PROJETOS\eleva). A estrutura é a do redesenho de setembro de 2026. As referências foram motion.dev e
 gsap.com: tipografia grande fazendo o papel da imagem, uma cor só, grades de fio fino e movimento que
 explica em vez de enfeitar. Tudo mora em `estilo.css`; os valores abaixo são os tokens de lá.
 
 ## Princípios
 
 1. **O título é o desenho.** Página de área e hub não têm ilustração, glifo nem rótulo acima do
-   título: o `<h1>` grande, em Bricolage 800, é a peça visual.
-2. **Um acento só.** O teal (`--accent`) é a única cor de destaque do site inteiro, galeria de Modelos
+   título: o `<h1>` grande, em Sora 800, é a peça visual.
+2. **Um acento só.** O verde-limão da eleva (`--accent`) é a única cor de destaque do site inteiro, galeria de Modelos
    inclusive (`--m-destaque`). A área (Estudar/Trabalhar) aparece só na pílula ativa do topo.
    As cores de linguagem (`--html`, `--css`, `--js`) existem apenas para marcar código.
 3. **Fio, não caixa.** Listas de itens são grades de fio de 1px (motion.dev), sem sombra, sem cartão
@@ -20,20 +20,21 @@ explica em vez de enfeitar. Tudo mora em `estilo.css`; os valores abaixo são os
 
 | Token           | Claro     | Escuro    | Uso                                   |
 |-----------------|-----------|-----------|---------------------------------------|
-| `--ground`      | `#F4F6F4` | `#0D1514` | fundo da página                       |
-| `--surface`     | `#FFFFFF` | —         | campos, painéis                       |
-| `--ink`         | `#131E1D` | `#E7EDEB` | texto e títulos                       |
-| `--ink-soft`    | `#3B4B49` | `#C0CCC9` | texto corrido secundário              |
-| `--muted`       | `#5F6E6B` | —         | metadados, números                    |
-| `--line`        | `#D5DBD8` | `#293937` | fios das grades                       |
-| `--line-soft`   | `#E4E8E5` | `#1F2C2B` | divisórias leves                      |
-| `--accent`      | `#0D6B62` | `#45C8BA` | a cor de destaque, links, foco        |
-| `--accent-soft` | `#E0EFEC` | `#10312E` | fundo de realce                       |
-| `--code-bg`     | `#14201F` | —         | blocos de código e palcos de vitrine  |
+| `--ground`      | `#F5F5F0` | `#0A0A0A` | fundo da página                       |
+| `--surface`     | `#FFFFFF` | `#141414` | campos, painéis                       |
+| `--ink`         | `#0A0A0A` | `#FFFFFF` | texto e títulos                       |
+| `--ink-soft`    | `#3A3A36` | `#CFCFCF` | texto corrido secundário              |
+| `--muted`       | `#5E5E5A` | `#999999` | metadados, números                    |
+| `--line`        | `#DCDCD5` | `#262626` | fios das grades                       |
+| `--line-soft`   | `#EBEBE5` | `#1A1A1A` | divisórias leves                      |
+| `--accent`      | `#4F7D00` | `#C8FF3D` | a cor de destaque, links, foco        |
+| `--on-accent`   | `#FFFFFF` | `#0A0A0A` | texto sobre fundo de acento (limão pede tinta escura) |
+| `--accent-soft` | `#EEF4DC` | `#1B2208` | fundo de realce                       |
+| `--code-bg`     | `#141414` | `#0F0F0F` | blocos de código e palcos de vitrine  |
 
-O **hub** é um palco escuro nos dois temas: `--hub-fundo #0B1211`, `--hub-tinta #EEF3F1`,
-`--hub-fraco #9DAEAA`, `--hub-teal #45C8BA`, fio `rgb(238 243 241 / .14)`. A `theme-color` segue:
-`#0B1211` no hub, `#F4F6F4` no resto (gerada pelo `navmenu.mjs`).
+O **hub** é um palco escuro nos dois temas: `--hub-fundo #0A0A0A`, `--hub-tinta #FFFFFF`,
+`--hub-fraco #999999`, `--hub-teal #C8FF3D` (o nome ficou, a cor é o limão), fio `rgb(255 255 255 / .14)`. A `theme-color` segue:
+`#0A0A0A` no hub, `#F5F5F0` no resto (gerada pelo `navmenu.mjs`).
 
 O tema escuro vem de `prefers-color-scheme` e do `data-theme` no `<html>`, que o botão de tema grava.
 
@@ -41,7 +42,7 @@ O tema escuro vem de `prefers-color-scheme` e do `data-theme` no `<html>`, que o
 
 | Papel        | Família               | Onde                                             |
 |--------------|-----------------------|--------------------------------------------------|
-| Display      | Bricolage Grotesque   | títulos, nomes de trilha, botões, menu           |
+| Display      | Sora                  | títulos, nomes de trilha, botões, menu           |
 | Leitura      | Source Serif 4        | corpo, leads (`.area__lead`, `.hub__lead`)        |
 | Dado/código  | JetBrains Mono        | código, `.percurso__num`, `.area__meta`, contagens |
 

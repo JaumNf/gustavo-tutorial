@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="10" fill="#0D6B62"/>
-<text x="32" y="43" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="middle">&lt;/&gt;</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="52" fill="#0a0a0a"/><path fill="#fff" transform="translate(48 37) scale(.8)" d="M100.3,2L107,1.4L115,3.1L171,35.4L174.4,39L176.5,43L177.4,46L177.5,64L176.1,69L172.5,74L167,78.1L43,146.8L42.2,148L74,166.5L76,167.3L79,167.2L101,155.4L131,138.4L132.8,137L114,125.3L113.6,124L128,116.7L147,109.3L156,104.6L160,103.4L165,103.7L170,105.8L173.6,109L176.1,113L177.3,117L177.6,168L177,168.7L164,161L162,160.7L85,203.3L81,204.2L73,204.1L71,203.7L67.2,202L10,169.3L6,166.3L2.9,162L1.8,159L1.4,156L1.3,140L1.7,137L2.7,134L5.9,129L9,126.6L76,89.3L136.1,55L133,52.7L110,39.5L107,38.2L104,38.4L37,75.7L34.7,79L33.8,82L33.5,99L2,116.3L1.3,115L1.3,108L1.3,69L1.7,63L4.8,56L9,51.7L95,3.8Z"/></svg>

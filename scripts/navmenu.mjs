@@ -158,7 +158,7 @@ function aplicarModo(html, arquivo) {
 // a barra do navegador é a cor do fundo da página: neutra em todas, porque
 // o site tem um acento só. O hub é um palco escuro nos dois temas.
 function aplicarThemeColor(html, arquivo) {
-  const cor = arquivo === 'index.html' ? '#0B1211' : '#F4F6F4';
+  const cor = arquivo === 'index.html' ? '#0A0A0A' : '#F5F5F0';
   return html.replace(
     /<meta name="theme-color" content="#[0-9A-Fa-f]{6}" media="\(prefers-color-scheme: light\)">/,
     () => `<meta name="theme-color" content="${cor}" media="(prefers-color-scheme: light)">`
@@ -207,7 +207,7 @@ function aplicarMigalhaJsonLd(html, arquivo) {
 const RODAPE = [
   '<footer class="rodape">',
   '<div class="rodape__interno">',
-  '<p class="rodape__marca"><a href="./">eleva aprender</a><span>A área de estudo da equipe da eleva, em português. Feito em HTML, CSS e JavaScript puros.</span></p>',
+  '<p class="rodape__marca"><a href="./">eleva</a><span>A área de estudo da equipe da eleva, em português. Feito em HTML, CSS e JavaScript puros.</span></p>',
   '<nav class="rodape__nav" aria-label="Rodapé">',
   '<a href="estudar.html">Estudar</a>',
   '<a href="ferramentas.html">Trabalhar</a>',
