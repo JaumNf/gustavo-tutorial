@@ -107,6 +107,7 @@
 <li><a href="#t-details"><code>&lt;details&gt;</code> — acordeão de graça</a></li>
 <li><a href="#t-picture"><code>&lt;picture&gt;</code> e <code>srcset</code> — imagem responsiva de verdade</a></li>
 <li><a href="#t-popover">Popover API</a></li>
+<li><a href="#t-invoker"><code>command</code> e <code>commandfor</code> — o botão que abre e fecha sem JavaScript</a></li>
 </ol>
 <a class="sumario__parte" href="#s8">8 · JavaScript além do básico</a>
 <ol>
@@ -139,6 +140,7 @@
 <a class="sumario__parte" href="#s11">11 · Segurança</a>
 <ol>
 <li><a href="#t-xss">XSS — quando texto vira código</a></li>
+<li><a href="#t-sethtml"><code>setHTML()</code> — inserir HTML de fora já limpo</a></li>
 <li><a href="#t-csp">Content Security Policy</a></li>
 <li><a href="#t-segredos">Segredos, chaves e dependências</a></li>
 </ol>
@@ -341,6 +343,68 @@ details[open] summary::after { transform: rotate(45deg); }</code></pre>
 
           <div class="nota">
             <strong>Comparando com o <code>&lt;dialog&gt;</code>:</strong> dialog é para o que exige decisão — o resto da página fica bloqueado. Popover é para o que é auxiliar — a pessoa pode simplesmente clicar fora e continuar. Menu mobile é popover; confirmação de exclusão é dialog.
+          </div>
+        </div>
+      </article>
+
+      <article class="topico" id="t-invoker" data-marca="novo" data-desde="2026-12-15">
+        <div class="topico__cabeca">
+          <h3><code>command</code> e <code>commandfor</code> — o botão que abre e fecha sem JavaScript</h3>
+          <span class="tag tag--novo">Novo</span>
+          <span class="tag tag--html">HTML</span>
+        </div>
+        <div class="topico__corpo">
+          <p>O <code>&lt;dialog&gt;</code> lá de cima ainda pede um <code>addEventListener</code> para chamar <code>showModal()</code>. Os Invoker Commands tiram esse script: o botão funciona como um controle remoto. <code>commandfor</code> diz para qual elemento ele aponta (o <code>id</code> do alvo) e <code>command</code> diz qual botão do controle foi apertado.</p>
+
+          <div class="bloco-codigo">
+            <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div>
+            <pre><code>&lt;button commandfor="orcamento" command="show-modal"&gt;Pedir orçamento&lt;/button&gt;
+
+&lt;dialog id="orcamento"&gt;
+  &lt;h2&gt;Fale com a gente&lt;/h2&gt;
+  &lt;button commandfor="orcamento" command="close" value="cancelar"&gt;Fechar&lt;/button&gt;
+&lt;/dialog&gt;</code></pre>
+          </div>
+
+          <p>O botão funciona antes de o script da página carregar, e foco, <code>Esc</code> e acessibilidade continuam vindo do <code>&lt;dialog&gt;</code> nativo. Ao fechar com <code>command="close"</code>, o <code>returnValue</code> do diálogo recebe o <code>value</code> do botão — dá para saber se a pessoa clicou em "cancelar" ou "confirmar" sem um listener em cada botão.</p>
+
+          <div class="tabela-caixa">
+            <table>
+              <thead><tr><th><code>command</code></th><th>O que o navegador faz no alvo</th></tr></thead>
+              <tbody>
+                <tr><td><code>show-modal</code></td><td><code>dialog.showModal()</code></td></tr>
+                <tr><td><code>close</code></td><td><code>dialog.close()</code></td></tr>
+                <tr><td><code>show-popover</code></td><td><code>el.showPopover()</code></td></tr>
+                <tr><td><code>hide-popover</code></td><td><code>el.hidePopover()</code></td></tr>
+                <tr><td><code>toggle-popover</code></td><td><code>el.togglePopover()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>Comando que começa com <code>--</code> é seu: o navegador não executa nada sozinho, só dispara o evento <code>command</code> no alvo. O evento traz <code>e.command</code> (o texto do atributo) e <code>e.source</code> (o botão clicado).</p>
+
+          <div class="bloco-codigo">
+            <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">comando próprio</span><button class="copiar">copiar</button></div>
+            <pre><code>&lt;button commandfor="foto" command="--girar"&gt;Girar foto&lt;/button&gt;
+&lt;img id="foto" src="produto.jpg" alt="Produto"&gt;
+
+&lt;script&gt;
+  let graus = 0;
+  document.getElementById('foto').addEventListener('command', (e) =&gt; {
+    if (e.command === '--girar') {
+      graus += 90;
+      e.target.style.rotate = graus + 'deg';
+    }
+  });
+&lt;/script&gt;</code></pre>
+          </div>
+
+          <div class="nota">
+            <strong>Substitui o <code>popovertarget</code> do tópico anterior.</strong> Segundo o blog do Chrome, <code>commandfor</code>/<code>command</code> fazem tudo o que ele fazia e mais; o antigo continua válido, mas em código novo use o novo. Só funciona em <code>&lt;button&gt;</code> — link e <code>div</code> clicável não servem, o que é bom para a acessibilidade. Dentro de <code>&lt;form&gt;</code>, use <code>type="button"</code> para o botão não enviar o formulário.
+          </div>
+
+          <div class="nota nota--alerta">
+            <strong>Suporte recente.</strong> O MDN marca como Baseline 2025: desde dezembro de 2025 funciona nas versões atuais dos principais navegadores (o Chrome trouxe na 135; a InfoQ cita Firefox 144 e Safari 26.2 completando). Em navegador antigo o botão simplesmente não faz nada — para público com aparelho velho, detecte com <code>'command' in HTMLButtonElement.prototype</code> e carregue um plano B.
           </div>
         </div>
       </article>
@@ -1190,6 +1254,55 @@ saudacao.innerHTML = `Olá, ${nome}!`;   // executa o código do atacante</code>
 
           <div class="nota">
             <strong>Regra única que basta:</strong> <code>textContent</code> por padrão. Só troque por <code>innerHTML</code> quando você mesmo escreveu aquele HTML no código — e nunca com interpolação de dado externo no meio.
+          </div>
+        </div>
+      </article>
+
+      <article class="topico" id="t-sethtml" data-marca="novo" data-desde="2026-12-15">
+        <div class="topico__cabeca">
+          <h3><code>setHTML()</code> — inserir HTML de fora já limpo</h3>
+          <span class="tag tag--novo">Novo</span>
+          <span class="tag tag--js">JS</span>
+        </div>
+        <div class="topico__corpo">
+          <p>O tópico anterior manda usar <code>textContent</code> com conteúdo de fora. Só que às vezes você <em>quer</em> a formatação: o depoimento com negrito vindo de um formulário, a descrição de produto escrita num CMS, o texto de um painel administrativo. A saída de sempre era instalar o DOMPurify. A Sanitizer API coloca essa limpeza dentro do navegador: <code>elemento.setHTML(texto)</code> funciona como o <code>innerHTML</code>, mas revista o HTML antes de inserir.</p>
+
+          <div class="bloco-codigo">
+            <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div>
+            <pre><code>const vindoDoFormulario =
+  '&lt;p&gt;Adorei o &lt;b&gt;atendimento&lt;/b&gt;!&lt;/p&gt;&lt;img src=x onerror="alert(1)"&gt;';
+
+const alvo = document.querySelector('#depoimento');
+
+if ('setHTML' in Element.prototype) {
+  alvo.setHTML(vindoDoFormulario);   // fica o &lt;p&gt; e o &lt;b&gt;; sai o onerror
+} else {
+  alvo.textContent = vindoDoFormulario;   // plano B: texto cru, nunca innerHTML
+}</code></pre>
+          </div>
+
+          <p>Há duas camadas de limpeza. A <strong>base de segurança</strong> vale sempre e não dá para desligar: tira <code>script</code>, <code>iframe</code>, <code>object</code>, <code>embed</code>, <code>frame</code>, <code>base</code>, o <code>script</code> e o <code>use</code> do SVG, todos os atributos de evento (<code>onclick</code>, <code>onerror</code>…) e links <code>javascript:</code>. A <strong>configuração padrão</strong>, usada quando você não passa nada, é ainda mais rígida: tira também comentários, atributos <code>data-*</code> e o que serve para clickjacking.</p>
+
+          <p>Para controlar o que passa, crie um <code>Sanitizer</code> com o que permitir (<code>elements</code>, <code>attributes</code>) <em>ou</em> com o que remover (<code>removeElements</code>, <code>removeAttributes</code>) — as duas formas não se misturam na mesma categoria, e misturar dá <code>TypeError</code>. Crie uma vez e reaproveite:</p>
+
+          <div class="bloco-codigo">
+            <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">só formatação simples</span><button class="copiar">copiar</button></div>
+            <pre><code>const sanitizador = new Sanitizer({
+  elements: ['p', 'b', 'i', 'em', 'strong', 'a', 'br'],
+});
+
+alvo.setHTML(textoDoCMS, { sanitizer: sanitizador });
+// mesmo com 'script' na lista, ele sai: a base de segurança vence</code></pre>
+          </div>
+
+          <p>Existe também o <code>setHTMLUnsafe()</code>, que <strong>não</strong> aplica a base de segurança. Ele serve para casos como HTML com shadow DOM declarativo e nunca deve receber conteúdo de usuário.</p>
+
+          <div class="nota nota--alerta">
+            <strong>Ainda não funciona em todo navegador.</strong> O MDN marca como disponibilidade limitada (não é Baseline). O Firefox 148, de fevereiro de 2026, foi o primeiro a lançar; o web.dev cita Chrome e Edge 146, mas essa versão não foi confirmada numa nota oficial do Chrome; o Safari não tem. Por isso o exemplo detecta com <code>'setHTML' in Element.prototype</code> e cai para <code>textContent</code> ou para o DOMPurify — nunca de volta para <code>innerHTML</code>.
+          </div>
+
+          <div class="nota">
+            <strong>Não substitui o servidor.</strong> Limpar no navegador protege a exibição, mas o dado continua sujo no banco: valide e escape também no back-end e mantenha a CSP do próximo tópico. E cuidado com a configuração padrão: se o JavaScript do site depende de <code>data-*</code> dentro do HTML inserido, esses atributos somem — libere-os num <code>Sanitizer</code> próprio.
           </div>
         </div>
       </article>

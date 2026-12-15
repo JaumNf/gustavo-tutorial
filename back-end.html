@@ -114,6 +114,7 @@
 <li><a href="#t-sl-segredo">Variáveis de ambiente — onde mora o segredo</a></li>
 <li><a href="#t-sl-email">Enviar e-mail de verdade</a></li>
 <li><a href="#t-sl-cors">CORS — o erro que todo mundo encontra</a></li>
+<li><a href="#t-sl-problem">Problem Details — o erro que o front entende de primeira</a></li>
 <li><a href="#t-sl-streaming">Resposta chegando aos poucos (streaming)</a></li>
 <li><a href="#t-sl-limites">Limites, custo e partida a frio</a></li>
 <li><a href="#t-sl-quando">Quando não usar</a></li>
@@ -162,7 +163,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 33 tópicos</span>
+<span>6 partes · 34 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -410,6 +411,72 @@ res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
 res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 if (req.method === 'OPTIONS') return res.status(200).end();   // o preflight</code></pre></div>
 <div class="nota"><strong>Nunca use <code>Allow-Origin: *</code> numa função que faz algo</strong> — enviar e-mail, gravar dado, gastar sua cota. Você está autorizando qualquer site do mundo a usar sua função às suas custas. Liste o domínio, e só ele.</div>
+</div>
+</article>
+
+<article class="topico" id="t-sl-problem" data-marca="novo" data-desde="2026-12-15">
+<div class="topico__cabeca"><h3>Problem Details — o erro que o front entende de primeira</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>Cada função costuma inventar seu jeito de dizer que deu errado: <code>{ "erro": "..." }</code> numa, <code>{ "msg": ... }</code> noutra, <code>{ "success": false }</code> na terceira. O front acaba cheio de <code>if</code> diferentes. A RFC 9457 da IETF (julho de 2023, substitui a RFC 7807) define um formato único para isso: um JSON previsível, com o tipo <code>application/problem+json</code>. Pense numa ficha de ocorrência padronizada — os campos impressos são sempre os mesmos, e o que é específico do caso vai no verso.</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Membro</th><th>O que é</th></tr></thead>
+<tbody>
+<tr><td><code>type</code></td><td>URI que identifica o tipo do problema; é o que o front deve usar para decidir. Sem ele, vale <code>"about:blank"</code>: o erro não diz nada além do código HTTP</td></tr>
+<tr><td><code>status</code></td><td>o código HTTP repetido no corpo — e a resposta tem que sair com o mesmo código de verdade</td></tr>
+<tr><td><code>title</code></td><td>resumo curto do tipo; não muda de uma ocorrência para outra</td></tr>
+<tr><td><code>detail</code></td><td>explicação desta ocorrência, para ajudar a corrigir; o front não deve fazer parsing desse texto</td></tr>
+<tr><td><code>instance</code></td><td>URI desta ocorrência, como um id para o suporte achar no log</td></tr>
+</tbody></table></div>
+<p>Os cinco são opcionais, e cada tipo pode acrescentar membros próprios — quem recebe ignora o que não conhece, e é isso que deixa a API evoluir sem quebrar o front. Uma rota de contato do Next.js (App Router), com os erros de validação apontando o campo pelo <code>pointer</code> (JSON Pointer), como no exemplo da própria RFC:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">app/api/contato/route.js</span><button class="copiar">copiar</button></div><pre><code>function problema(status, corpo) {
+  return Response.json({ status, ...corpo }, {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+}
+
+export async function POST(req) {
+  const dados = await req.json().catch(() =&gt; null);
+  if (!dados) {
+    return problema(400, { title: 'Bad Request', detail: 'O corpo não é um JSON válido.' });
+  }
+
+  const errors = [];
+  if (!dados.nome?.trim()) errors.push({ pointer: '#/nome', detail: 'Informe seu nome.' });
+  if (!/^\S+@\S+\.\S+$/.test(dados.email ?? '')) errors.push({ pointer: '#/email', detail: 'E-mail inválido.' });
+
+  if (errors.length) {
+    return problema(422, {
+      type: 'https://site-do-cliente.com.br/erros/validacao',
+      title: 'Os dados enviados têm erros',
+      errors,
+    });
+  }
+  // ... envia o e-mail
+  return new Response(null, { status: 204 });
+}</code></pre></div>
+<p>E no navegador, uma função só para qualquer erro: cada <code>detail</code> aparece no campo certo, pela validação nativa do formulário.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">js</span><button class="copiar">copiar</button></div><pre><code>async function enviar(form) {
+  const res = await fetch('/api/contato', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.fromEntries(new FormData(form))),
+  });
+  if (res.ok) return mostrarSucesso();
+
+  const tipo = res.headers.get('Content-Type') ?? '';
+  const p = tipo.includes('problem+json') ? await res.json() : { title: 'Erro inesperado' };
+
+  for (const e of p.errors ?? []) {
+    const campo = form.elements[e.pointer.replace('#/', '')];
+    campo?.setCustomValidity(e.detail);
+    campo?.reportValidity();
+  }
+  if (!p.errors) mostrarAviso(p.detail ?? p.title);
+}</code></pre></div>
+<p>Não é recurso de navegador: é formato de resposta, funciona em qualquer servidor, e o <code>res.json()</code> lê normalmente. O Spring tem a classe <code>ProblemDetail</code> desde o Spring 6.0; no Next.js e no Express não há nada pronto, e o <code>problema()</code> acima resolve. A lista <code>errors</code> não é membro padrão — é uma extensão que o tipo "validação" define. Com vários erros de tipos diferentes, a RFC recomenda devolver só o mais relevante.</p>
+<div class="nota nota--alerta"><strong>Não é ferramenta de depuração</strong>, avisa a própria RFC. Nunca ponha stack trace, SQL, caminho de arquivo ou nome de tabela no <code>detail</code>: logue o erro completo no servidor e devolva só o necessário, com um <code>instance</code> para o suporte achar. E pense no que o erro revela — "e-mail não cadastrado" no login ajuda quem quer descobrir contas.</div>
+<div class="nota"><strong>O <code>type</code> é uma URI absoluta</strong>, de preferência uma página que explique o erro em linguagem simples; o front não deve acessá-la sozinho. Sem vontade de criar tipos? Omita o <code>type</code> e use como <code>title</code> a frase padrão do código, como "Not Found".</div>
 </div>
 </article>
 

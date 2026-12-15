@@ -173,9 +173,11 @@
 <li><a href="#t-scope"><code>@scope</code> — limitar onde uma regra vale</a></li>
 <li><a href="#t-cores">Cores modernas: <code>oklch()</code> e <code>color-mix()</code></a></li>
 <li><a href="#t-field-sizing"><code>field-sizing: content</code> — a textarea que cresce com o texto</a></li>
+<li><a href="#t-base-select"><code>appearance: base-select</code> — o <code>&lt;select&gt;</code> com a cara do cliente</a></li>
 <li><a href="#t-modo-escuro">Modo escuro: <code>color-scheme</code>, <code>light-dark()</code> e o alternador sem flash</a></li>
 <li><a href="#t-supports">@supports — testar se o navegador aceita antes de usar</a></li>
 <li><a href="#t-backdrop-filter">backdrop-filter — desfocar o que está atrás, não o elemento</a></li>
+<li><a href="#t-corner-shape"><code>corner-shape</code> — squircle, chanfro e recorte sem SVG</a></li>
 <li><a href="#t-scroll-css">Animação por rolagem sem JavaScript</a></li>
 <li><a href="#t-view-transitions">View Transitions</a></li>
 <li><a href="#t-overscroll">CSS <code>overscroll-behavior</code> — trava a rolagem dentro da caixa</a></li>
@@ -2611,6 +2613,62 @@ body:has(.menu-painel.is-aberto) {
   </div>
 </article>
 
+<article class="topico" id="t-base-select" data-marca="novo" data-desde="2026-12-15">
+  <div class="topico__cabeca">
+    <h3><code>appearance: base-select</code> — o <code>&lt;select&gt;</code> com a cara do cliente</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--css">CSS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Escolha de unidade, de horário, de turma: quase todo formulário de cliente tem um dropdown. Até agora havia duas saídas ruins — deixar o <code>&lt;select&gt;</code> com a cara do sistema operacional, que não combina com a marca, ou recriá-lo com <code>&lt;div&gt;</code> e JavaScript, que pesa e quase sempre quebra o teclado, o leitor de tela e o envio do formulário. Com <code>appearance: base-select</code>, o select nativo aceita estilo completo e o comportamento continua o original: teclado, acessibilidade, <code>name</code> e <code>value</code> no <code>&lt;form&gt;</code>.</p>
+
+    <p>O opt-in vai <strong>nos dois lugares</strong>: no próprio select e no <code>::picker(select)</code>, o painel que abre. Sem os dois, vale o visual padrão.</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div>
+      <pre><code>&lt;select name="unidade" class="campo-select"&gt;
+  &lt;button&gt;&lt;selectedcontent&gt;&lt;/selectedcontent&gt;&lt;/button&gt;
+  &lt;option value="centro"&gt;&lt;img src="centro.svg" alt="" width="20" height="20"&gt; Unidade Centro&lt;/option&gt;
+  &lt;option value="norte"&gt;&lt;img src="norte.svg" alt="" width="20" height="20"&gt; Unidade Norte&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+    </div>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>.campo-select,
+.campo-select::picker(select) {
+  appearance: base-select;          /* opt-in nos dois */
+}
+.campo-select {
+  inline-size: 16rem;               /* a largura automática de antes deixa de valer */
+  border: 1px solid #d0d0d8;
+  border-radius: 12px;
+  padding: .6rem 1rem;
+}
+.campo-select::picker(select) {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / .15);
+}
+.campo-select::picker-icon { transition: rotate .2s; }
+.campo-select:open::picker-icon { rotate: 180deg; }
+.campo-select option { display: flex; gap: .5rem; align-items: center; }
+.campo-select option:checked { font-weight: 600; }
+.campo-select option::checkmark { content: none; }   /* tira o ✓ padrão */</code></pre>
+    </div>
+
+    <p>As peças têm nome: <code>::picker(select)</code> é o painel (abre no <em>top layer</em>, por cima de tudo); um <code>&lt;button&gt;</code> como primeiro filho troca o botão interno, e o <code>&lt;selectedcontent&gt;</code> dentro dele espelha a opção escolhida, imagem inclusive; <code>::picker-icon</code> é a setinha, <code>::checkmark</code> o ✓ da opção marcada, e <code>:open</code> o estado com o painel aberto. As <code>&lt;option&gt;</code> passam a aceitar conteúdo rico — imagem, <code>&lt;span&gt;</code>, ícone. O painel se posiciona com o <a href="#t-anchor-positioning">anchor positioning</a>: abre embaixo e vira para cima sem espaço, ajustável com <code>position-area</code> e <code>position-try-fallbacks</code>.</p>
+
+    <div class="nota nota--alerta">
+      <strong>Melhoria progressiva, não promessa.</strong> Chrome e Edge têm desde a versão 135, inclusive no Android. A Apple apresentou o recurso para o Safari 27 na WWDC 2026, mas não foi confirmado se já saiu na versão estável; no Firefox, as fontes lidas não confirmam suporte. Quem não suporta mostra o mesmo HTML como select comum — imagens e <code>&lt;button&gt;</code> ignorados, texto das opções no lugar. Para CSS diferente em cada caso, há o <a href="#t-supports"><code>@supports (appearance: base-select)</code></a>.
+    </div>
+
+    <div class="nota">
+      <strong>Os cuidados que as fontes apontam.</strong> Defina sempre o <code>value</code> de cada <code>&lt;option&gt;</code>: com conteúdo rico, sem ele o valor vem do texto da opção. Use <code>alt=""</code> nas imagens decorativas para o leitor de tela não ler duas vezes. No celular, perde-se a roleta nativa do sistema, o que pode piorar listas longas. E em framework com SSR, como o Next.js, o <code>&lt;button&gt;</code> dentro do select pode dar diferença de hidratação em navegador antigo: teste antes.
+    </div>
+  </div>
+</article>
+
       <article class="topico" id="t-modo-escuro" data-marca="novo" data-desde="2026-09-21">
         <div class="topico__cabeca">
           <h3>Modo escuro: <code>color-scheme</code>, <code>light-dark()</code> e o alternador sem flash</h3>
@@ -2844,6 +2902,66 @@ if (botao) {
       cautela vale para desfoque aplicado a algo que já está animando (um cartão que arrasta, uma
       lista rolando dentro de si mesma), onde dois custos de repintura se somam.
     </p>
+  </div>
+</article>
+
+<article class="topico" id="t-corner-shape" data-marca="novo" data-desde="2026-12-15">
+  <div class="topico__cabeca">
+    <h3><code>corner-shape</code> — squircle, chanfro e recorte sem SVG</h3>
+    <span class="tag tag--novo">Novo</span>
+    <span class="tag tag--css">CSS</span>
+  </div>
+  <div class="topico__corpo">
+    <p>Card chanfrado, etiqueta de preço com recorte, o arredondado suave dos ícones do iPhone: até agora isso pedia SVG, <code>clip-path</code> ou imagem — e todos cortam junto a borda, a sombra e o anel de foco. <code>corner-shape</code> muda o <em>formato</em> do canto, e borda, <code>outline</code>, <code>box-shadow</code>, fundo, <code>overflow</code> e <code>backdrop-filter</code> acompanham.</p>
+
+    <p>Pense no <code>border-radius</code> como a régua que diz <em>quanto</em> do canto será trabalhado, e no <code>corner-shape</code> como a ferramenta que diz <em>como</em> esse pedaço é cortado. Por isso, sem <code>border-radius</code> (ou com raio 0), <code>corner-shape</code> não faz nada.</p>
+
+    <div class="tabela-caixa">
+      <table>
+        <thead><tr><th>Valor</th><th>Equivale a</th><th>Aparência</th></tr></thead>
+        <tbody>
+          <tr><td><code>square</code></td><td><code>superellipse(infinity)</code></td><td>canto reto</td></tr>
+          <tr><td><code>squircle</code></td><td><code>superellipse(2)</code></td><td>arredondado suave, estilo ícone de iOS</td></tr>
+          <tr><td><code>round</code> (padrão)</td><td><code>superellipse(1)</code></td><td>o arco de sempre</td></tr>
+          <tr><td><code>bevel</code></td><td><code>superellipse(0)</code></td><td>chanfro reto</td></tr>
+          <tr><td><code>scoop</code></td><td><code>superellipse(-1)</code></td><td>curva para dentro</td></tr>
+          <tr><td><code>notch</code></td><td><code>superellipse(-infinity)</code></td><td>recorte em degrau</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Quanto maior o número, mais quadrado; negativo deixa o canto côncavo, e qualquer valor no meio vale (<code>superellipse(1.5)</code>). Com um a quatro valores, a ordem é a do <code>border-radius</code>: superior esquerdo, superior direito, inferior direito, inferior esquerdo. Como o navegador interpola pelos valores de <code>superellipse()</code>, dá até para animar de um formato para outro:</p>
+
+    <div class="bloco-codigo">
+      <div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div>
+      <pre><code>/* base: funciona em qualquer navegador */
+.botao {
+  border-radius: 14px;
+  border: 2px solid #1a1a1a;
+  box-shadow: 0 6px 16px rgb(0 0 0 / .15);
+  transition: corner-shape .3s ease;
+}
+
+/* melhoria: só onde há suporte */
+@supports (corner-shape: squircle) {
+  .botao { border-radius: 22px; corner-shape: squircle; } /* squircle "come" menos do canto: raio maior */
+  .botao:hover { corner-shape: bevel; }
+}
+
+/* etiqueta estilo ticket: chanfro só nos cantos da direita */
+.etiqueta {
+  border-radius: 12px;
+  corner-shape: round bevel bevel round;
+}</code></pre>
+    </div>
+
+    <div class="nota nota--alerta">
+      <strong>Só no Chrome e no Edge, por enquanto.</strong> Eles têm desde a versão 139 (agosto de 2025); Firefox e Safari não tinham nas fontes de março a junho de 2026, e o MDN marca o recurso como disponibilidade limitada, com o <code>superellipse()</code> experimental. O estado de dezembro de 2026 não foi conferido: veja no MDN ou no caniuse antes de usar em cliente. Faça o design completo só com <code>border-radius</code> e ponha o formato dentro de <a href="#t-supports"><code>@supports</code></a> — quem não suporta vê o arredondado comum, e nada quebra.
+    </div>
+
+    <div class="nota">
+      <strong>O conteúdo não é recortado.</strong> Texto pode sair pela área cortada, e o clique continua valendo no retângulo inteiro: deixe <code>padding</code> folgado. Nos formatos côncavos (<code>scoop</code>, <code>notch</code>), prefira borda de uma cor só — bordas de cores diferentes nesses cantos são o caso que a própria especificação deixa em aberto. Se precisar do squircle idêntico em todo navegador, o caminho ainda é SVG com <code>clip-path</code>, perdendo a borda e a sombra que acompanham o formato.
+    </div>
   </div>
 </article>
 
