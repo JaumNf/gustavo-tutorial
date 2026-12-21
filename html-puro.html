@@ -118,6 +118,7 @@
 <li><a href="#t-npm">npm e package.json</a></li>
 <li><a href="#t-bundler">Bundlers: Vite e Webpack</a></li>
 <li><a href="#t-typescript">TypeScript</a></li>
+<li><a href="#t-ts-node">TypeScript direto no Node — script sem build</a></li>
 </ol>
 <a class="sumario__parte" href="#s3">3 · HTML na prática</a>
 <ol>
@@ -156,6 +157,7 @@
 <li><a href="#t-abortcontroller">AbortController — cancelar um fetch que já não serve</a></li>
 <li><a href="#t-json">JSON</a></li>
 <li><a href="#t-intl">Intl — formatar moeda, data e número sem biblioteca</a></li>
+<li><a href="#t-temporal">Temporal — datas sem as armadilhas do <code>Date</code></a></li>
 <li><a href="#t-structured-clone">structuredClone — copiar objeto de verdade, sem o truque do JSON</a></li>
 <li><a href="#t-group-by">Object.groupBy() e Map.groupBy()</a></li>
 <li><a href="#t-storage">localStorage</a></li>
@@ -168,16 +170,19 @@
 <li><a href="#t-container">Container queries</a></li>
 <li><a href="#t-cq-unidades">Unidades de container — <code>cqw</code>, <code>cqi</code> e <code>cqh</code></a></li>
 <li><a href="#t-container-style">Container query de estilo — o filho reagindo à variável do pai</a></li>
+<li><a href="#t-scroll-state">Scroll-state queries — o CSS sabe se o menu grudou</a></li>
 <li><a href="#t-anchor-positioning">CSS anchor positioning — colar um elemento no outro, sem JavaScript</a></li>
 <li><a href="#t-aninhamento">Aninhamento nativo e <code>@layer</code></a></li>
 <li><a href="#t-scope"><code>@scope</code> — limitar onde uma regra vale</a></li>
 <li><a href="#t-cores">Cores modernas: <code>oklch()</code> e <code>color-mix()</code></a></li>
 <li><a href="#t-field-sizing"><code>field-sizing: content</code> — a textarea que cresce com o texto</a></li>
+<li><a href="#t-text-box"><code>text-box</code> — cortar o respiro que a fonte traz</a></li>
 <li><a href="#t-base-select"><code>appearance: base-select</code> — o <code>&lt;select&gt;</code> com a cara do cliente</a></li>
 <li><a href="#t-modo-escuro">Modo escuro: <code>color-scheme</code>, <code>light-dark()</code> e o alternador sem flash</a></li>
 <li><a href="#t-supports">@supports — testar se o navegador aceita antes de usar</a></li>
 <li><a href="#t-backdrop-filter">backdrop-filter — desfocar o que está atrás, não o elemento</a></li>
 <li><a href="#t-corner-shape"><code>corner-shape</code> — squircle, chanfro e recorte sem SVG</a></li>
+<li><a href="#t-shape"><code>shape()</code> — onda e recorte curvo que acompanham a tela</a></li>
 <li><a href="#t-scroll-css">Animação por rolagem sem JavaScript</a></li>
 <li><a href="#t-view-transitions">View Transitions</a></li>
 <li><a href="#t-overscroll">CSS <code>overscroll-behavior</code> — trava a rolagem dentro da caixa</a></li>
@@ -192,7 +197,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 61 tópicos · parte 1 de 2</span>
+<span>6 partes · 68 tópicos · parte 1 de 2</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -541,6 +546,46 @@ calcularFrete("dois quilos");   // erro apontado na hora</code></pre>
           <p>Compensa em projeto grande, com várias pessoas, onde um erro de tipo custa caro. Em landing page de uma página, o custo da etapa de build supera o benefício.</p>
         </div>
       </article>
+
+<article class="topico" id="t-ts-node" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>TypeScript direto no Node — script sem build</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>O tópico anterior diz que TypeScript exige build. Para o navegador, continua exigindo. Para script que roda no seu computador — gerar sitemap, otimizar imagem, importar planilha — não mais: o Node executa o <code>.ts</code> direto, com <code>node script.ts</code>, sem <code>tsc</code>, <code>ts-node</code> nem pasta <code>dist/</code>.</p>
+<p>Pense numa borracha. O Node lê o arquivo, apaga tudo o que é só tipo (<code>: string</code>, <code>interface</code>, <code>as Tipo</code>), põe espaços em branco no lugar e executa o JavaScript que sobrou. Como os espaços guardam a posição, o erro aponta a linha certa sem source map.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">scripts/total-planos.ts</span><button class="copiar">copiar</button></div><pre><code>interface Plano {
+  nome: string;
+  preco: number;
+}
+
+const planos: Plano[] = [
+  { nome: 'Landing', preco: 1200 },
+  { nome: 'Institucional', preco: 2800 },
+];
+
+export function total(lista: Plano[]): number {
+  return lista.reduce((soma, p) =&gt; soma + p.preco, 0);
+}
+
+console.log(total(planos));   // 4000</code></pre></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="bash">terminal</span><button class="copiar">copiar</button></div><pre><code>node scripts/total-planos.ts</code></pre></div>
+<p>A borracha só apaga; ela não traduz. O que no TypeScript <em>gera</em> código em tempo de execução dá erro: <code>enum</code>, <code>namespace</code> com código, <code>constructor(public x: number)</code>, <code>import x = require(...)</code> e decorators. No lugar do <code>enum</code>, um objeto <code>as const</code> faz o mesmo papel:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">no lugar do enum</span><button class="copiar">copiar</button></div><pre><code>export const Status = { Ativo: 'ativo', Pausado: 'pausado' } as const;
+export type Status = typeof Status[keyof typeof Status];</code></pre></div>
+<p>Para o editor acusar essas construções antes de você rodar, o <code>tsconfig.json</code> que a documentação do Node recomenda (TypeScript 5.8 ou mais novo):</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="json">tsconfig.json</span><button class="copiar">copiar</button></div><pre><code>{
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "esnext",
+    "module": "nodenext",
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  }
+}</code></pre></div>
+<div class="nota nota--alerta"><strong>O Node não confere os tipos.</strong> Um erro de tipo não impede a execução: quem confere é o editor ou o <code>npx tsc --noEmit</code>. Ele também ignora o <code>tsconfig.json</code>, então atalho como <code>@/lib/...</code> não funciona; a extensão é obrigatória no import (<code>'./util.ts'</code>); e o que é só tipo precisa de <code>import type</code>.</div>
+<div class="nota"><strong>Qual versão do Node:</strong> ligado por padrão desde a 22.18 e a 23.6, estável desde a 24.12 e a 25.2. Serve para script e back-end simples: <code>.tsx</code> não é aceito, arquivo dentro de <code>node_modules</code> também não, e o build do Next.js ou do Vite continua igual.</div>
+</div>
+</article>
 </section>
 <section class="parte" id="s3">
       <div class="parte__cabeca">
@@ -1993,6 +2038,45 @@ relativo.format(2, 'month');   // "daqui a 2 meses"</code></pre>
   </div>
 </article>
 
+<article class="topico" id="t-temporal" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>Temporal — datas sem as armadilhas do <code>Date</code></h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>O <code>Intl</code> formata a data; o <code>Date</code> por baixo continua o mesmo de sempre: janeiro é o mês <code>0</code>, <code>new Date('2026-12-17')</code> pode mostrar o dia 16 no Brasil, somar um mês exige conta manual, e qualquer função pode alterar o objeto que você passou. O <code>Temporal</code> é o substituto nativo: o mês começa em 1, toda conta devolve um objeto novo, e existe um tipo para cada caso.</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Tipo</th><th>Guarda</th><th>Num site</th></tr></thead>
+<tbody>
+<tr><td><code>Temporal.PlainDate</code></td><td>só a data</td><td>aniversário, prazo de inscrição</td></tr>
+<tr><td><code>Temporal.PlainTime</code></td><td>só a hora</td><td>"abre às 08:00"</td></tr>
+<tr><td><code>Temporal.PlainDateTime</code></td><td>data e hora, sem fuso</td><td>horário de aula na parede</td></tr>
+<tr><td><code>Temporal.ZonedDateTime</code></td><td>data, hora e fuso</td><td>evento ao vivo, com público em vários estados</td></tr>
+<tr><td><code>Temporal.Instant</code></td><td>um ponto exato no tempo</td><td>registro de log</td></tr>
+<tr><td><code>Temporal.Duration</code></td><td>um intervalo</td><td>contagem regressiva</td></tr>
+</tbody></table></div>
+<p>O "faltam X dias" da página de evento, contado no fuso do cliente e não no do aparelho de quem visita:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div><pre><code>const hoje = Temporal.Now.plainDateISO('America/Campo_Grande');
+const evento = Temporal.PlainDate.from('2027-02-06');
+
+const faltam = hoje.until(evento, { largestUnit: 'day' }).days;
+
+document.querySelector('#faltam').textContent =
+  faltam &gt; 0 ? `Faltam ${faltam} dias` :
+  faltam === 0 ? 'É hoje!' : 'Já aconteceu';
+
+// somar um mês: 31/01 vira 28/02, sem pular para março
+const vencimento = Temporal.PlainDate.from('2027-01-31').add({ months: 1 });
+vencimento.toString();   // "2027-02-28"
+
+evento.toLocaleString('pt-BR', { day: 'numeric', month: 'long' });   // "6 de fevereiro"</code></pre></div>
+<p>Para comparar, <code>&lt;</code> e <code>&gt;</code> lançam erro de propósito. Use <code>Temporal.PlainDate.compare(a, b)</code>, que devolve -1, 0 ou 1 e serve direto no <code>.sort()</code>, ou <code>a.equals(b)</code>.</p>
+<div class="nota nota--alerta"><strong>O Safari ainda não tem</strong>, nem no Mac nem no iPhone (consulta de 17 dez 2026). Firefox tem desde a 139, Chrome e Edge desde a 144. Sem plano B, a página quebra em todo iPhone. Carregue um polyfill só para quem precisa, dentro de um <code>&lt;script type="module"&gt;</code> e antes do código que usa o Temporal:</div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">plano B</span><button class="copiar">copiar</button></div><pre><code>if (!('Temporal' in globalThis)) {
+  const { Temporal } = await import('https://esm.sh/temporal-polyfill');
+  globalThis.Temporal = Temporal;
+}</code></pre></div>
+<div class="nota"><strong>A decisão:</strong> para só mostrar uma data, <code>Intl</code> resolve e não pesa nada. O Temporal compensa quando a página faz <em>conta</em> com data: agenda, prazo, contagem regressiva, "aberto agora". Em projeto com build, instale o <code>temporal-polyfill</code> ou o <code>@js-temporal/polyfill</code> pelo npm em vez da CDN.</div>
+</div>
+</article>
+
 <article class="topico" id="t-structured-clone" data-marca="novo" data-desde="2026-12-07">
   <div class="topico__cabeca">
     <h3>structuredClone — copiar objeto de verdade, sem o truque do JSON</h3>
@@ -2397,6 +2481,58 @@ body:has(.menu-painel.is-aberto) {
   </div>
 </article>
 
+<article class="topico" id="t-scroll-state" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>Scroll-state queries — o CSS sabe se o menu grudou</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>"O menu ganha sombra quando gruda no topo", "o card do meio do carrossel fica em destaque", "o botão de voltar ao topo só aparece depois de rolar". Os três sempre pediram JavaScript para pôr e tirar classe. A scroll-state query é mais uma pergunta que a container query sabe fazer: em vez do tamanho da caixa, o estado de rolagem dela.</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Pergunta</th><th>Descritor</th><th>Precisa de</th></tr></thead>
+<tbody>
+<tr><td>Está grudada numa borda?</td><td><code>stuck: top</code></td><td><code>position: sticky</code> na caixa</td></tr>
+<tr><td>Está encaixada no carrossel?</td><td><code>snapped: x</code></td><td>scroll-snap no trilho e no card</td></tr>
+<tr><td>Ainda dá para rolar para lá?</td><td><code>scrollable: top</code></td><td>conteúdo transbordando</td></tr>
+</tbody></table></div>
+<p>Pense num sensor preso à caixa: <code>container-type: scroll-state</code> instala o sensor, e quem muda de aparência é o que está <strong>dentro</strong> dela, nunca a própria caixa.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">menu com sombra ao grudar</span><button class="copiar">copiar</button></div><pre><code>.topo {
+  position: sticky;
+  top: 0;
+  container-type: scroll-state;   /* o sensor */
+}
+
+.menu { transition: box-shadow .3s ease; }
+
+@container scroll-state(stuck: top) {
+  .menu { box-shadow: 0 6px 16px rgb(0 0 0 / .12); }   /* o filho é que muda */
+}</code></pre></div>
+<p>No carrossel, cada card é um sensor, e o conteúdo dos que não estão encaixados se apaga:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">destaque no card encaixado</span><button class="copiar">copiar</button></div><pre><code>.carrossel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+.carrossel &gt; article {
+  scroll-snap-align: center;
+  container-type: scroll-state;
+}
+
+@supports (container-type: scroll-state) {
+  .carrossel &gt; article &gt; * { transition: opacity .4s; }
+
+  @container not scroll-state(snapped: x) {
+    .carrossel &gt; article &gt; * { opacity: .35; }
+  }
+}</code></pre></div>
+<p>No botão de voltar ao topo, o cuidado é com o padrão. Se ele nasce escondido e só a query o mostra, some para sempre no navegador que não entende a query. Deixe visível e esconda dentro do <code>@supports</code>:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">voltar ao topo</span><button class="copiar">copiar</button></div><pre><code>.voltar-topo { position: fixed; right: 1rem; bottom: 1rem; transition: translate .3s; }
+
+@supports (container-type: scroll-state) {
+  html { container-type: scroll-state; }
+
+  @container not scroll-state(scrollable: top) {
+    .voltar-topo { translate: 0 calc(100% + 2rem); }
+  }
+}</code></pre></div>
+<div class="nota nota--alerta"><strong>Só Chrome e Edge, por enquanto.</strong> Em dez 2026, Firefox e Safari não têm. As fontes divergem sobre a versão: o blog do Chrome anunciou na 133, e o Web Features Explorer lista a 144. Use como acabamento: sem suporte, o menu continua grudando e o carrossel continua rolando, só sem o efeito.</div>
+<div class="nota"><strong>Não funcionou?</strong> Os dois erros comuns são estilizar a própria caixa que tem o <code>container-type</code> e perguntar <code>stuck</code> numa caixa sem <code>position: sticky</code>. E ponha as transições dentro de <code>@media (prefers-reduced-motion: no-preference)</code>.</div>
+</div>
+</article>
+
 <article class="topico" id="t-anchor-positioning" data-marca="novo" data-desde="2026-12-07">
   <div class="topico__cabeca"><h3>CSS anchor positioning — colar um elemento no outro, sem JavaScript</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
   <div class="topico__corpo">
@@ -2611,6 +2747,31 @@ body:has(.menu-painel.is-aberto) {
       <strong>Nem todo navegador aplica isso ainda.</strong> Onde não é reconhecido, a propriedade é ignorada e a textarea volta ao tamanho fixo de sempre — não quebra o formulário, só não cresce. Trate como melhoria progressiva: defina <code>rows</code> no HTML como estava antes, e deixe <code>field-sizing: content</code> como a camada de cima para quem já suporta. Quem quiser condicionar outro CSS a isso tem o <code>@supports (field-sizing: content) { ... }</code> (tópico pendente nesta pasta, <code>_atualizacoes/2026-10-26-supports-feature-query.html</code>).
     </div>
   </div>
+</article>
+
+<article class="topico" id="t-text-box" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3><code>text-box</code> — cortar o respiro que a fonte traz</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>O botão tem <code>padding: 12px</code> em cima e embaixo, mas o texto parece fora do centro. O título não alinha com o topo da foto ao lado. A culpa é do respiro que toda fonte reserva acima e abaixo das letras. O conserto de sempre era um <code>margin-top: -0.2em</code> achado no olho, que quebra quando a fonte muda. <code>text-box</code> corta esse espaço pela medida real da letra.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.botao {
+  text-box: trim-both cap alphabetic;
+  padding: 12px 20px;      /* agora igual também para o olho */
+}
+
+.titulo {
+  text-box: trim-both cap alphabetic;
+  margin-block: 0 24px;
+}</code></pre></div>
+<p>São duas decisões num atalho só. A primeira é <strong>de que lado</strong> cortar (<code>text-box-trim</code>): <code>trim-start</code>, <code>trim-end</code> ou <code>trim-both</code>. A segunda é <strong>até onde</strong> (<code>text-box-edge</code>): em cima, <code>cap</code> é o topo da maiúscula e <code>ex</code>, o topo da minúscula; embaixo, <code>alphabetic</code> é a linha em que as letras se apoiam. <code>cap alphabetic</code> serve para quase tudo; texto só em minúsculas costuma ficar melhor com <code>ex alphabetic</code>.</p>
+<p>O corte vale para a borda do bloco: acima da primeira linha e abaixo da última. O espaço entre as linhas de um parágrafo continua com o <code>line-height</code>.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">site que já tinha a correção no olho</span><button class="copiar">copiar</button></div><pre><code>.titulo { text-box: trim-both cap alphabetic; }
+
+@supports not (text-box: trim-both) {
+  .titulo { margin-top: -0.2em; }   /* senão os dois ajustes se somam */
+}</code></pre></div>
+<div class="nota nota--alerta"><strong>Cuidado com o acento.</strong> Em português, "É" e "Ã" passam do topo da maiúscula. O acento não é cortado — o que sai é espaço, não desenho —, mas pode encostar no que está acima. Deixe uma margem sobre título com maiúscula acentuada.</div>
+<div class="nota"><strong>Suporte:</strong> Baseline desde agosto de 2026 (Chrome e Edge 133, Safari 18.2, Firefox 154). Navegador mais antigo ignora e mostra o respiro de sempre, nada quebra. O corte usa as medidas da fonte carregada: se a fonte web demora, ele é feito com a de reserva e muda quando a certa chega.</div>
+</div>
 </article>
 
 <article class="topico" id="t-base-select" data-marca="novo" data-desde="2026-12-15">
@@ -2963,6 +3124,47 @@ if (botao) {
       <strong>O conteúdo não é recortado.</strong> Texto pode sair pela área cortada, e o clique continua valendo no retângulo inteiro: deixe <code>padding</code> folgado. Nos formatos côncavos (<code>scoop</code>, <code>notch</code>), prefira borda de uma cor só — bordas de cores diferentes nesses cantos são o caso que a própria especificação deixa em aberto. Se precisar do squircle idêntico em todo navegador, o caminho ainda é SVG com <code>clip-path</code>, perdendo a borda e a sombra que acompanham o formato.
     </div>
   </div>
+</article>
+
+<article class="topico" id="t-shape" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3><code>shape()</code> — onda e recorte curvo que acompanham a tela</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>O hero com a base em onda sempre teve duas saídas ruins no <code>clip-path</code>: <code>polygon()</code> aceita <code>%</code>, mas só faz linha reta; <code>path()</code> faz curva, mas só entende pixel, e a onda certa no desktop sai torta no celular. <code>shape()</code> junta os dois: curva, com qualquer unidade do CSS.</p>
+<p>Leia como instruções para uma caneta: comece aqui, trace até ali, curve até lá, feche.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">hero com a base em onda</span><button class="copiar">copiar</button></div><pre><code>.hero {
+  --onda: 40px;
+  min-height: 70vh;
+  background: linear-gradient(135deg, #1b1f3a, #3d2c8d);
+
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--onda)), 0 calc(100% - var(--onda)));   /* plano B, reto */
+}
+
+@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+  .hero {
+    clip-path: shape(
+      from 0% 0%,
+      hline to 100%,
+      vline to calc(100% - var(--onda)),
+      curve to 0% calc(100% - var(--onda)) with 50% calc(100% + var(--onda)),
+      close
+    );
+  }
+}</code></pre></div>
+<p>A largura estica com a tela e a altura da onda fica em 40px, porque o <code>calc()</code> mistura <code>%</code> com <code>px</code>. O <code>@supports</code> é necessário aqui por causa do <code>var()</code>: com variável no valor, o navegador antigo não descarta a linha que não entende, e o plano B se perderia.</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>line to X Y</code></td><td>linha reta</td></tr>
+<tr><td><code>hline to X</code> / <code>vline to Y</code></td><td>só na horizontal / só na vertical</td></tr>
+<tr><td><code>curve to X Y with C1 / C2</code></td><td>curva puxada por um ou dois pontos de controle</td></tr>
+<tr><td><code>smooth to X Y</code></td><td>continua a curva anterior sem quina</td></tr>
+<tr><td><code>arc to X Y of R</code></td><td>arco de círculo com raio R</td></tr>
+<tr><td><code>close</code></td><td>volta ao ponto inicial</td></tr>
+</tbody></table></div>
+<p>Cada comando aceita <code>to</code> (posição na caixa) ou <code>by</code> (deslocamento a partir de onde a caneta está). Se a forma "fugir", quase sempre é um trocado pelo outro.</p>
+<div class="nota nota--alerta"><strong>O recorte leva tudo junto:</strong> sombra, contorno e o anel de foco do teclado. Num botão recortado, o foco pode sumir — dê outro sinal, como mudança de fundo, ou recorte um pseudo-elemento. O que foi cortado também não recebe clique.</div>
+<div class="nota"><strong>Suporte:</strong> Chrome e Edge 135, Safari 18.4 e Firefox 148; o MDN marca como Baseline 2026, desde fevereiro. Para canto com formato, o <a href="#t-corner-shape"><code>corner-shape</code></a> do tópico anterior é mais curto de escrever; <code>shape()</code> é para a forma livre.</div>
+</div>
 </article>
 
       <article class="topico" id="t-scroll-css" data-marca="novo">

@@ -151,6 +151,7 @@
 <ol>
 <li><a href="#t-teste-checklist">A checklist de entrega</a></li>
 <li><a href="#t-teste-navegadores">Quais navegadores importam aqui</a></li>
+<li><a href="#t-teste-browserslist">Browserslist e Baseline: o alvo escrito no projeto</a></li>
 <li><a href="#t-teste-safari">As manias do Safari no iPhone</a></li>
 <li><a href="#t-teste-quebrado">Caçar link, imagem e metadado quebrado</a></li>
 <li><a href="#t-teste-auto">Teste de fumaça automatizado</a></li>
@@ -176,7 +177,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 47 tópicos</span>
+<span>6 partes · 48 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -1059,6 +1060,30 @@ Bairro: ${form.bairro.value}`;
 <tr><td>Internet Explorer</td><td>Não</td><td>Descontinuado. Se o cliente insistir, é conversa de escopo e de preço.</td></tr>
 </tbody></table></div>
 <div class="nota"><strong>Antes de usar algo novo:</strong> consulte <code>caniuse.com</code>. Ele mostra o suporte por navegador e — mais útil — a porcentagem de usuários no Brasil. É a diferença entre "posso usar?" e "posso usar <em>para este público</em>?".</div>
+</div>
+</article>
+
+<article class="topico" id="t-teste-browserslist" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>Browserslist e Baseline: o alvo escrito no projeto</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>"Funciona no celular da minha tia?" merece uma resposta melhor que "deve funcionar". O <strong>Baseline</strong> é o selo de "pronto para uso" da web, e tem dois níveis: <em>newly available</em>, quando o recurso já funciona em todos os navegadores principais, e <em>widely available</em>, quando isso acontece há pelo menos 30 meses.</p>
+<p>O <strong>Browserslist</strong> é a lista de navegadores que o Autoprefixer, o Babel e alguns linters consultam para decidir o que converter. Desde setembro de 2025 ele entende o selo, e o alvo vira uma linha no <code>package.json</code>:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="json">package.json</span><button class="copiar">copiar</button></div><pre><code>{
+  "browserslist": ["baseline widely available with downstream"]
+}</code></pre></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="bash">ver quais navegadores entraram</span><button class="copiar">copiar</button></div><pre><code>npx browserslist
+npx browserslist "baseline 2024"</code></pre></div>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Consulta</th><th>O que mira</th></tr></thead>
+<tbody>
+<tr><td><code>baseline widely available</code></td><td>o que está consolidado hoje; o conjunto cresce sozinho com o tempo</td></tr>
+<tr><td><code>baseline newly available</code></td><td>o que todos os navegadores principais já têm, mesmo que há pouco</td></tr>
+<tr><td><code>baseline 2024</code></td><td>o que todos tinham no fim daquele ano; não muda mais</td></tr>
+<tr><td><code>… with downstream</code></td><td>soma Samsung Internet, Opera e outros baseados nos mesmos motores</td></tr>
+</tbody></table></div>
+<p>Mirar mais moderno deixa o JavaScript menor, porque menos coisa é convertida. Mirar mais antigo alcança mais aparelhos. Quem decide é o público: olhe no analytics do cliente quais navegadores aparecem antes de escolher.</p>
+<div class="nota"><strong>Na proposta:</strong> "o site é feito para navegadores compatíveis com Baseline 2024" é um critério que os dois lados podem conferir. Em contrato, prefira o ano fixo: o <em>widely available</em> muda com o tempo, e o combinado mudaria junto.</div>
+<div class="nota nota--alerta"><strong>É um alvo para as ferramentas, não um teste.</strong> A lista não conserta CSS que o navegador não entende nem substitui abrir o site no iPhone. Num site em HTML puro, sem build, nada a lê, e o selo serve só como régua para você. Se a consulta der erro, o <code>browserslist</code> do projeto é antigo: atualize. E confira na documentação se a sua ferramenta de build lê a lista — as fontes não falam de Vite nem de esbuild.</div>
 </div>
 </article>
 

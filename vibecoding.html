@@ -123,6 +123,8 @@
 <li><a href="#t-vb-skills">Skills: ensinar uma vez, usar sempre</a></li>
 <li><a href="#t-vb-mcp">MCP: dar mãos para a IA</a></li>
 <li><a href="#t-vb-webmcp">WebMCP: o site do cliente vira ferramenta para o agente</a></li>
+<li><a href="#t-vb-mcp-apps">MCP Apps: a ferramenta que responde com uma tela</a></li>
+<li><a href="#t-vb-elicitation">Elicitation: a ferramenta pergunta o que falta</a></li>
 <li><a href="#t-vb-subagentes">Comandos, subagentes e hooks</a></li>
 <li><a href="#t-vb-plano">Modo plano e permissões</a></li>
 </ol>
@@ -158,7 +160,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 28 tópicos</span>
+<span>6 partes · 30 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -462,6 +464,95 @@ if (mc) {
 <p>As anotações dizem ao agente o peso de cada ferramenta: <code>readOnlyHint</code> (só lê), <code>consequentialHint</code> (ação irreversível ou de alto impacto, e o agente deve pedir confirmação explícita ao visitante) e <code>untrustedContentHint</code> (a resposta traz texto de terceiros, como comentários, que pode esconder instrução para o agente). No CSS, <code>:tool-form-active</code> e <code>:tool-submit-active</code> estilizam o formulário enquanto o agente o usa; no evento <code>submit</code>, <code>event.agentInvoked</code> diz se quem enviou foi um agente.</p>
 <div class="nota nota--alerta"><strong>Experimental, só no Chrome, e mudando a cada versão.</strong> Em dez 2026, <code>navigator.modelContext</code> já foi trocado por <code>document.modelContext</code> e o <code>unregisterTool()</code> saiu, dando lugar ao <code>AbortController</code>. Use sempre a detecção (<code>if (mc)</code>): nos outros navegadores nada acontece e o site segue normal. E confira as atualizações em <a href="https://developer.chrome.com/docs/ai/webmcp/updates" target="_blank" rel="noopener">developer.chrome.com/docs/ai/webmcp</a> antes de usar em cliente.</div>
 <div class="nota"><strong>A ferramenta roda com a sessão do visitante.</strong> As anotações são pedidos ao agente, não garantias: valide tudo no servidor, como em qualquer formulário. Pagamento e exclusão ficam de fora ou levam <code>consequentialHint</code>. Por padrão nenhuma ferramenta fica disponível para outros sites — um iframe só enxerga com <code>allow="tools"</code> e <code>exposedTo</code>. Para o cliente, isso vira argumento: o site fica "pronto para agentes", e é ele quem decide o que o agente pode fazer.</div>
+</div>
+</article>
+
+<article class="topico" id="t-vb-mcp-apps" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>MCP Apps: a ferramenta que responde com uma tela</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>Um servidor MCP do cliente responde em texto: "livres: seg 15h, qua 10h". Com MCP Apps, a mesma ferramenta devolve uma <strong>interface HTML</strong> que aparece dentro da conversa, com os horários para clicar. É HTML, CSS e JavaScript comuns, o que você já faz, rodando dentro do assistente de IA de quem pergunta.</p>
+<p>Pense no garçom que entrega o cardápio em vez de recitar os pratos. A ferramenta aponta um endereço <code>ui://</code>; o aplicativo de chat busca a página nesse endereço e a abre num iframe isolado. No servidor, com o SDK oficial <code>@modelcontextprotocol/ext-apps</code> (<code>server</code> é o seu servidor MCP e <code>html</code>, o texto da página):</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">servidor</span><button class="copiar">copiar</button></div><pre><code>import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE }
+  from '@modelcontextprotocol/ext-apps/server';
+
+const resourceUri = 'ui://horarios/app.html';
+
+registerAppTool(server, 'ver-horarios', {
+  title: 'Ver horários',
+  description: 'Mostra os horários livres da semana.',
+  inputSchema: {},
+  _meta: { ui: { resourceUri } },        // aponta a tela
+}, async () =&gt; ({
+  // o texto vai sempre: é o que aparece onde não há MCP Apps
+  content: [{ type: 'text', text: 'Livres: seg 15h, qua 10h, sex 18h' }],
+}));
+
+registerAppResource(server, resourceUri, resourceUri,
+  { mimeType: RESOURCE_MIME_TYPE },
+  async () =&gt; ({
+    contents: [{ uri: resourceUri, mimeType: RESOURCE_MIME_TYPE, text: html }],
+  }));</code></pre></div>
+<p>Dentro da página, a classe <code>App</code> conversa com o chat: recebe o resultado, chama outra ferramenta e conta ao modelo o que a pessoa escolheu.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">página</span><button class="copiar">copiar</button></div><pre><code>import { App } from '@modelcontextprotocol/ext-apps';
+
+const app = new App({ name: 'Horários', version: '1.0.0' });
+
+app.ontoolresult = (resultado) =&gt; {
+  const texto = resultado.content?.find((c) =&gt; c.type === 'text')?.text;
+  document.querySelector('#lista').textContent = texto;
+};
+
+await app.connect();
+
+document.querySelector('#reservar').onclick = async () =&gt; {
+  await app.callServerTool({ name: 'reservar', arguments: { horario: 'qua 10h' } });
+  await app.updateModelContext({
+    content: [{ type: 'text', text: 'O usuário reservou quarta às 10h.' }],
+  });
+};</code></pre></div>
+<div class="nota nota--alerta"><strong>A página nasce sem acesso a nada de fora.</strong> Nem a fonte do Google carrega. Cada domínio precisa ser declarado no recurso: <code>_meta.ui.csp.connectDomains</code> para <code>fetch</code>, <code>_meta.ui.csp.resourceDomains</code> para script, imagem, estilo e fonte. Ela também não enxerga cookies nem o <code>localStorage</code> do chat, e o aplicativo pode pedir aprovação antes de executar uma ferramenta chamada pela tela.</div>
+<div class="nota"><strong>Antes de prometer a um cliente:</strong> a extensão é oficial do MCP e estável desde janeiro de 2026. A documentação cita Claude, Copilot no VS Code, Microsoft 365 Copilot, Goose e Postman, entre outros; o ChatGPT aparece no anúncio, mas não nessa lista. Confira a matriz em <a href="https://modelcontextprotocol.io/extensions/apps/overview" target="_blank" rel="noopener">modelcontextprotocol.io</a> e teste no aplicativo que o cliente usa.</div>
+</div>
+</article>
+
+<article class="topico" id="t-vb-elicitation" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>Elicitation: a ferramenta pergunta o que falta</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>A pessoa pede "marca uma aula quinta" e a ferramenta do cliente precisa da unidade. Sem elicitation, o modelo adivinha ou pergunta em texto solto. Com ela, o servidor MCP pausa a tarefa e pede exatamente o campo que falta, com tipo e opções fechadas. A resposta volta como dado, não como frase para interpretar.</p>
+<p>Há dois modos. O <strong>formulário</strong> aparece no próprio chat, para dado comum. O <strong>link</strong> abre uma página sua, fora do chat, para o que é sensível: é a maquininha que o garçom traz à mesa em vez de anotar o número do cartão.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">servidor (SDK de TypeScript, linha 1.x)</span><button class="copiar">copiar</button></div><pre><code>server.tool(
+  'agendar_aula',
+  { data: z.string().describe('Data no formato AAAA-MM-DD') },
+  async ({ data }) =&gt; {
+    const r = await server.server.elicitInput({
+      message: `Em qual unidade você quer a aula do dia ${data}?`,
+      requestedSchema: {
+        type: 'object',
+        properties: {
+          unidade: {
+            type: 'string',
+            title: 'Unidade',
+            oneOf: [
+              { const: 'centro', title: 'Centro' },
+              { const: 'zona-sul', title: 'Zona Sul' },
+            ],
+          },
+        },
+        required: ['unidade'],
+      },
+    });
+
+    if (r.action !== 'accept') {
+      return { content: [{ type: 'text', text: 'Aula não marcada: a pessoa não confirmou.' }] };
+    }
+
+    // aqui entra a gravação na agenda, depois de validar r.content no servidor
+    return { content: [{ type: 'text', text: `Aula em ${data}, unidade ${r.content.unidade}.` }] };
+  }
+);</code></pre></div>
+<p>A resposta tem três finais, e os três precisam de tratamento: <code>accept</code> (enviou), <code>decline</code> (recusou) e <code>cancel</code> (fechou sem escolher). No modo link, <code>accept</code> quer dizer só "aceitou abrir a página", não "terminou". O esquema do formulário é plano: texto, número, sim ou não e lista de opções, sem objeto dentro de objeto.</p>
+<div class="nota nota--alerta"><strong>Senha, chave de API e cartão nunca vão no formulário.</strong> A especificação proíbe, porque a resposta passa pelo aplicativo de chat. Use o modo link, não ponha dado sensível na URL, confira no servidor que quem abriu a página é quem fez o pedido, e guarde o token do lado de lá.</div>
+<div class="nota"><strong>O padrão está mudando.</strong> O formulário existe desde a versão 2025-06-18 do protocolo e o link, desde a 2025-11-25. A 2026-07-28 trocou o mecanismo: o servidor devolve "falta um dado" e o aplicativo repete a chamada com a resposta. O código acima segue o SDK 1.x e não foi conferido na versão mais nova; veja o README antes de usar. Nem todo aplicativo de chat tem o recurso: sem ele, devolva um texto pedindo o dado.</div>
 </div>
 </article>
 

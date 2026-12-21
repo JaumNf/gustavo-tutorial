@@ -108,6 +108,7 @@
 <li><a href="#t-picture"><code>&lt;picture&gt;</code> e <code>srcset</code> — imagem responsiva de verdade</a></li>
 <li><a href="#t-popover">Popover API</a></li>
 <li><a href="#t-invoker"><code>command</code> e <code>commandfor</code> — o botão que abre e fecha sem JavaScript</a></li>
+<li><a href="#t-interestfor"><code>interestfor</code> — tooltip que abre no mouse e no teclado</a></li>
 </ol>
 <a class="sumario__parte" href="#s8">8 · JavaScript além do básico</a>
 <ol>
@@ -142,6 +143,7 @@
 <li><a href="#t-xss">XSS — quando texto vira código</a></li>
 <li><a href="#t-sethtml"><code>setHTML()</code> — inserir HTML de fora já limpo</a></li>
 <li><a href="#t-csp">Content Security Policy</a></li>
+<li><a href="#t-trusted-types">Trusted Types — o navegador recusa o <code>innerHTML</code> descuidado</a></li>
 <li><a href="#t-segredos">Segredos, chaves e dependências</a></li>
 </ol>
 <a class="sumario__parte" href="#s12">12 · Glossário de siglas</a>
@@ -158,7 +160,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 27 tópicos · parte 2 de 2</span>
+<span>6 partes · 31 tópicos · parte 2 de 2</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -408,6 +410,38 @@ details[open] summary::after { transform: rotate(45deg); }</code></pre>
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-interestfor" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3><code>interestfor</code> — tooltip que abre no mouse e no teclado</h3><span class="tag tag--novo">Novo</span><span class="tag tag--html">HTML</span></div>
+<div class="topico__corpo">
+<p>O <code>commandfor</code> do tópico anterior age no clique. O <code>interestfor</code> age no <em>interesse</em>: passar o mouse, chegar pelo teclado ou segurar o dedo. É o que faltava para tooltip e card de prévia, que em JavaScript costumam ser um par de <code>mouseenter</code> e <code>mouseleave</code> que esquece o teclado.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div><pre><code>&lt;button type="button" interestfor="dica-prazo"&gt;Prazo de entrega&lt;/button&gt;
+
+&lt;div id="dica-prazo" popover="hint" class="dica"&gt;
+  Contado a partir da aprovação do layout.
+&lt;/div&gt;</code></pre></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>[interestfor] { interest-delay: 300ms 150ms; }   /* espera para abrir e para fechar */
+
+.dica {
+  position-area: top;      /* fica acima do botão, sem declarar âncora */
+  margin: 0 0 8px;
+  padding: .4rem .7rem;
+  border: 0;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+}</code></pre></div>
+<p>O <code>popover="hint"</code> é o tipo certo para dica: abrir uma não fecha o menu que já estava aberto. O navegador cuida do atraso e do <code>Esc</code>, e liga os dois elementos para o <code>position-area</code> funcionar. Enquanto há interesse, <code>:interest-source</code> estiliza o botão e <code>:interest-target</code>, a dica.</p>
+<div class="nota nota--alerta"><strong>Experimental, e fora do iPhone.</strong> Chrome e Edge têm desde a 142; Firefox e Safari não têm (caniuse, nov 2026), e o MDN marca como experimental e fora de padrão. Sem suporte, o botão existe e a dica nunca aparece. Por isso, <strong>nada essencial mora só no tooltip</strong>.</div>
+<p>Para quem não tem o recurso, mostre o texto na página em vez de escondê-lo:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">plano B</span><button class="copiar">copiar</button></div><pre><code>if (!Object.hasOwn(HTMLButtonElement.prototype, 'interestForElement')) {
+  document.querySelectorAll('.dica[popover]').forEach(dica =&gt; {
+    dica.removeAttribute('popover');   // deixa de ser popover: vira texto visível
+  });
+}</code></pre></div>
+<div class="nota"><strong>No celular, a dica depende de segurar o dedo</strong>, gesto que quase ninguém descobre. Em tela de toque, prefira texto visível ou um botão com <code>commandfor</code>, que abre no toque comum.</div>
+</div>
+</article>
 </section>
 <section class="parte" id="s8">
       <div class="parte__cabeca">
@@ -1343,6 +1377,41 @@ alvo.setHTML(textoDoCMS, { sanitizer: sanitizador });
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-trusted-types" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>Trusted Types — o navegador recusa o <code>innerHTML</code> descuidado</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>Você já sabe que <code>innerHTML</code> com texto de fora é perigoso. O problema é garantir que ninguém esqueça, nem você daqui a seis meses, nem a biblioteca que alguém instalou. Trusted Types transforma a regra em trava: ligada por um cabeçalho da CSP, ela faz o navegador recusar texto comum nos pontos perigosos do DOM.</p>
+<p>Pense numa porta com segurança. Só entra quem tem pulseira, e a pulseira só é emitida por uma <strong>política</strong>: uma função sua, que limpa o valor antes.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="json">vercel.json</span><button class="copiar">copiar</button></div><pre><code>{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "require-trusted-types-for 'script'; trusted-types site-html"
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div><pre><code>const politica = trustedTypes.createPolicy('site-html', {
+  createHTML: (entrada) =&gt; DOMPurify.sanitize(entrada),
+});
+
+const caixa = document.querySelector('#depoimento');
+
+caixa.innerHTML = textoDoUsuario;                        // TypeError: texto comum
+caixa.innerHTML = politica.createHTML(textoDoUsuario);   // passou pela política
+caixa.textContent = textoDoUsuario;                      // sempre pode, e segue sendo o melhor</code></pre></div>
+<p>A primeira diretiva liga a trava; a segunda lista os nomes de política permitidos. A trava pega <code>innerHTML</code>, <code>outerHTML</code>, <code>insertAdjacentHTML</code>, <code>document.write</code>, <code>eval</code>, <code>setTimeout</code> com texto e o <code>src</code> de script criado por JavaScript. O <code>&lt;script src&gt;</code> escrito direto no HTML não é afetado.</p>
+<div class="nota nota--alerta"><strong>Não ligue direto em site pronto.</strong> jQuery antigo, widget de chat e script de analytics podem usar <code>innerHTML</code> e parar. Comece com o cabeçalho <code>Content-Security-Policy-Report-Only</code> e o mesmo valor: nada é bloqueado, e cada violação aparece no console com arquivo e linha. Corrija a lista e só então troque o nome do cabeçalho.</div>
+<p>Navegador sem suporte ignora o cabeçalho, mas o <code>trustedTypes</code> não existe nele e o <code>createPolicy</code> quebraria. Esta linha, antes de tudo, evita o erro. Ela não protege; só mantém o código rodando:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">para navegador antigo</span><button class="copiar">copiar</button></div><pre><code>globalThis.trustedTypes ??= { createPolicy: (nome, regras) =&gt; regras };</code></pre></div>
+<div class="nota"><strong>Suporte:</strong> o MDN marca como Baseline desde fevereiro de 2026. Chrome e Edge têm desde a 83 e Safari desde a 26; no Firefox, os documentos da Mozilla apontam a 148, mas a nota de versão não foi conferida. Uma política que devolve o texto sem limpar (<code>x =&gt; x</code>) é aceita e anula a proteção inteira. E continua sendo defesa no navegador: não substitui validar no servidor.</div>
+</div>
+</article>
 
       <article class="topico" id="t-segredos" data-marca="novo">
         <div class="topico__cabeca">

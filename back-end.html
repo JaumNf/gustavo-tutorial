@@ -115,6 +115,7 @@
 <li><a href="#t-sl-email">Enviar e-mail de verdade</a></li>
 <li><a href="#t-sl-cors">CORS — o erro que todo mundo encontra</a></li>
 <li><a href="#t-sl-problem">Problem Details — o erro que o front entende de primeira</a></li>
+<li><a href="#t-sl-idempotencia">Idempotency-Key — o clique repetido que não vira dois pedidos</a></li>
 <li><a href="#t-sl-streaming">Resposta chegando aos poucos (streaming)</a></li>
 <li><a href="#t-sl-limites">Limites, custo e partida a frio</a></li>
 <li><a href="#t-sl-quando">Quando não usar</a></li>
@@ -133,6 +134,7 @@
 <li><a href="#t-au-naofaca">Por que não escrever login na mão</a></li>
 <li><a href="#t-au-provedores">Os provedores prontos</a></li>
 <li><a href="#t-au-sessao">Sessão, token e o que fica onde</a></li>
+<li><a href="#t-au-passkey">Passkey sem pedir — a senha que se aposenta sozinha</a></li>
 <li><a href="#t-au-pede">O que realmente pede login — e o que não pede</a></li>
 <li><a href="#t-au-pagamento">Pagamento: nunca reinvente</a></li>
 </ol>
@@ -163,7 +165,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 34 tópicos</span>
+<span>6 partes · 36 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -480,6 +482,77 @@ export async function POST(req) {
 </div>
 </article>
 
+<article class="topico" id="t-sl-idempotencia" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>Idempotency-Key — o clique repetido que não vira dois pedidos</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>A pessoa envia o formulário, o servidor processa, e a conexão cai antes de a resposta chegar. Na tela, parece que falhou. Ela clica de novo, e o cliente recebe dois pedidos, dois e-mails ou duas cobranças. Desabilitar o botão ajuda, mas não resolve: quem precisa reconhecer a repetição é o servidor.</p>
+<p>Funciona como senha de padaria. Você pega a 42 e pede; se voltar ao balcão com a mesma 42, o atendente entrega o que já saiu, em vez de preparar outro. A senha é um cabeçalho com um código aleatório, gerado <strong>uma vez por ação</strong>, não uma vez por tentativa:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">navegador</span><button class="copiar">copiar</button></div><pre><code>const esperar = (ms) =&gt; new Promise(ok =&gt; setTimeout(ok, ms));
+
+async function enviarPedido(dados, tentativas = 3) {
+  const chave = crypto.randomUUID();   // fora do laço: a mesma em toda tentativa
+
+  for (let i = 0; i &lt; tentativas; i++) {
+    try {
+      const r = await fetch('/api/pedidos', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': `"${chave}"`,   // o rascunho do padrão pede as aspas
+        },
+        body: JSON.stringify(dados),
+      });
+      if (r.status !== 409) return r;
+      await esperar(1000);                   // o primeiro ainda está em andamento
+    } catch {
+      await esperar(500 * 2 ** i);           // a rede caiu: tenta de novo
+    }
+  }
+  throw new Error('Não foi possível enviar o pedido');
+}</code></pre></div>
+<div class="tabela-caixa"><table>
+<thead><tr><th>O servidor recebe</th><th>E faz</th></tr></thead>
+<tbody>
+<tr><td>Chave nova</td><td>processa e guarda a resposta junto da chave</td></tr>
+<tr><td>Chave conhecida, já concluída</td><td>devolve a resposta guardada, sem executar nada</td></tr>
+<tr><td>Chave conhecida, em andamento</td><td><code>409 Conflict</code></td></tr>
+<tr><td>Chave conhecida, corpo diferente</td><td><code>422</code>: a chave foi reaproveitada para outra coisa</td></tr>
+</tbody></table></div>
+<p>No servidor, em Express. O <code>Map</code> serve para entender a lógica; ele não vai para produção, como a nota abaixo explica:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">servidor</span><button class="copiar">copiar</button></div><pre><code>import crypto from 'node:crypto';
+
+const chaves = new Map();   // só para estudo
+
+app.post('/api/pedidos', async (req, res) =&gt; {
+  const chave = (req.get('Idempotency-Key') ?? '').replace(/^"|"$/g, '');
+  if (!/^[0-9a-f-]{36}$/i.test(chave)) {
+    return res.status(400).json({ title: 'Idempotency-Key ausente ou inválida' });
+  }
+
+  const hash = crypto.createHash('sha256').update(JSON.stringify(req.body)).digest('hex');
+  const salvo = chaves.get(chave);
+
+  if (salvo) {
+    if (salvo.hash !== hash) return res.status(422).json({ title: 'Chave já usada em outro pedido' });
+    if (!salvo.pronto) return res.status(409).json({ title: 'Pedido em andamento' });
+    return res.status(salvo.status).json(salvo.corpo);   // a repetição
+  }
+
+  chaves.set(chave, { hash, pronto: false });
+  try {
+    const pedido = await criarPedido(req.body);          // o que não pode rodar duas vezes
+    chaves.set(chave, { hash, pronto: true, status: 201, corpo: pedido });
+    res.status(201).json(pedido);
+  } catch {
+    chaves.delete(chave);                                // falhou: libera para tentar de novo
+    res.status(500).json({ title: 'Erro ao criar pedido' });
+  }
+});</code></pre></div>
+<div class="nota nota--alerta"><strong>Na Vercel, o <code>Map</code> não funciona.</strong> Cada instância da função tem a própria memória, e a repetição pode cair em outra. Guarde no banco, com a chave numa coluna <code>UNIQUE</code>, ou no Redis com <code>SET NX</code>: os dois resolvem até duas requisições no mesmo instante. Dê também um prazo de validade; a Stripe guarda por pelo menos 24 horas.</div>
+<div class="nota"><strong>Cuidados:</strong> a resposta guardada pode ter dado pessoal, então a chave precisa ser aleatória, nunca e-mail ou CPF; com login, guarde também de quem ela é. O cabeçalho ainda é um rascunho no IETF, não uma RFC, e os códigos da tabela são os que ele recomenda. A Stripe usa o mesmo cabeçalho há anos: se a sua função chama a API dela, mande uma chave lá também.</div>
+</div>
+</article>
+
 <article class="topico" id="t-sl-streaming" data-marca="novo" data-desde="2026-12-07">
 <div class="topico__cabeca"><h3>Resposta chegando aos poucos (streaming)</h3><span class="tag tag--novo">Novo</span></div>
 <div class="topico__corpo">
@@ -741,6 +814,49 @@ export default async function handler(req, res) {
   'Max-Age=604800' // 7 dias
 ].join('; '));</code></pre></div>
 <div class="nota"><strong>E o erro conceitual mais comum:</strong> esconder um botão no front-end não é proteger nada. A verificação tem que estar na função que devolve o dado. Se o endereço <code>/api/pedidos</code> devolve a lista para quem chamar, não importa que a tela de login exista — basta abrir o endereço direto.</div>
+</div>
+</article>
+
+<article class="topico" id="t-au-passkey" data-marca="novo" data-desde="2026-12-21">
+<div class="topico__cabeca"><h3>Passkey sem pedir — a senha que se aposenta sozinha</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>Passkey é o login com a digital, o rosto ou o PIN do aparelho, sem senha para esquecer nem para vazar. O problema é a adoção: quase ninguém entra em "Segurança" para criar uma. A criação condicional resolve por outro lado: logo depois de um login com senha que deu certo, o site pede ao navegador que crie a passkey <strong>em segundo plano</strong>. A pessoa vê, no máximo, um aviso de que ela foi salva.</p>
+<p>É o <code>navigator.credentials.create()</code> de sempre, com <code>mediation: 'conditional'</code>. O navegador só atende se houver uma senha do site salva no gerenciador da pessoa, usada há pouco, e se esse gerenciador aceitar o recurso. Se não, nada aparece.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">depois do login com senha</span><button class="copiar">copiar</button></div><pre><code>async function tentarPasskey() {
+  if (!window.PublicKeyCredential?.getClientCapabilities) return;
+  const pode = await PublicKeyCredential.getClientCapabilities();
+  if (!pode.conditionalCreate) return;
+
+  try {
+    // o servidor manda o desafio e a lista de passkeys que a pessoa já tem
+    const opcoes = await (await fetch('/api/passkey/opcoes')).json();
+    const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(opcoes);
+
+    const cred = await navigator.credentials.create({ publicKey, mediation: 'conditional' });
+
+    const r = await fetch('/api/passkey/registrar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cred.toJSON()),
+    });
+
+    // o servidor recusou: avisa o gerenciador, para não sobrar passkey que não abre nada
+    if (!r.ok) {
+      await PublicKeyCredential.signalUnknownCredential?.({
+        rpId: publicKey.rp.id,
+        credentialId: cred.id,
+      });
+    }
+  } catch (e) {
+    // já existe passkey, ou alguma condição não foi atendida: não é erro para mostrar
+    const esperados = ['InvalidStateError', 'NotAllowedError', 'AbortError'];
+    if (!esperados.includes(e.name)) console.error(e);
+  }
+}</code></pre></div>
+<div class="nota nota--alerta"><strong>O servidor precisa saber que é esse caso.</strong> Na passkey criada assim, as marcas <em>User Present</em> e <em>User Verified</em> chegam como <code>false</code>, e a verificação comum recusa. Afrouxe a exigência só para a criação condicional, nunca para as outras. E envie sempre em <code>excludeCredentials</code> as passkeys que a pessoa já tem.</div>
+<p>Vale só depois de um login com senha completo, com o segundo fator já concluído, se houver. Não serve para link por e-mail, código por SMS ou login com Google.</p>
+<div class="nota"><strong>Suporte:</strong> o guia do Chrome lista Chrome no desktop e no Android, Safari no Mac e os navegadores do iOS. Firefox e Edge não aparecem nas fontes lidas, então não conte com eles.</div>
+<div class="nota"><strong>Não escreva o lado do servidor à mão.</strong> Vale a regra que abre esta parte: autenticação se usa pronta. Veja primeiro se o seu provedor de login já oferece passkey; se não, uma biblioteca como a SimpleWebAuthn cuida do desafio e da verificação. Saber que o recurso existe serve para pedir por ele. A biometria nunca chega ao site: o servidor guarda só a chave pública.</div>
 </div>
 </article>
 
