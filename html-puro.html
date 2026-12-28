@@ -116,6 +116,7 @@
 <li><a href="#t-css-frameworks">Frameworks e ferramentas de CSS</a></li>
 <li><a href="#t-quando-sair">Quando sair do vanilla</a></li>
 <li><a href="#t-npm">npm e package.json</a></li>
+<li><a href="#t-npm-quarentena"><code>min-release-age</code> — quarentena para pacote novo do npm</a></li>
 <li><a href="#t-bundler">Bundlers: Vite e Webpack</a></li>
 <li><a href="#t-typescript">TypeScript</a></li>
 <li><a href="#t-ts-node">TypeScript direto no Node — script sem build</a></li>
@@ -197,7 +198,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 68 tópicos · parte 1 de 2</span>
+<span>6 partes · 69 tópicos · parte 1 de 2</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -498,6 +499,29 @@ npm run dev              # roda um atalho definido em "scripts"</code></pre>
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-npm-quarentena" data-marca="novo" data-desde="2026-12-28">
+<div class="topico__cabeca"><h3><code>min-release-age</code> — quarentena para pacote novo do npm</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>Cada <code>npm install</code> traz código de muita gente. Se alguém invade a conta de um autor e publica uma versão maliciosa, quem instalar naquele momento recebe essa versão, e ela pode levar o que estiver ao alcance: as chaves do <code>.env</code>, o token do GitHub, o acesso à Vercel. A defesa é esperar. O Datadog Security Labs conta que as versões maliciosas do Axios foram descobertas cerca de três horas depois de publicadas, e que os pacotes do ataque s1ngularity ficaram cerca de quatro horas no ar.</p>
+<p>É a quarentena da encomenda: fica uns dias na prateleira e só entra em casa se ninguém tiver dado o alerta. Uma linha num arquivo <code>.npmrc</code>, ao lado do <code>package.json</code> e enviado ao Git. O valor é em dias:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="bash">.npmrc</span><button class="copiar">copiar</button></div><pre><code>min-release-age=7</code></pre></div>
+<p>Se existe uma versão mais antiga que serve, o npm instala essa, sem avisar que pulou a nova. Se nenhuma serve, para com erro. A regra vale também para as dependências das dependências. Quando a versão nova é uma correção de segurança urgente, fure a fila uma vez só:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="bash">terminal</span><button class="copiar">copiar</button></div><pre><code>npm -v                                          # precisa ser 11.10 ou mais novo
+npm install nome-do-pacote --min-release-age=0  # só desta vez</code></pre></div>
+<p>No teste com o npm 11.17, a versão mais nova do Vite tinha 2,4 dias:</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Com espera de 7 dias</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>npm install vite</code></td><td>instalou a versão anterior</td></tr>
+<tr><td>pedir a versão nova pelo número</td><td>erro <code>ETARGET</code></td></tr>
+<tr><td>a mesma, com <code>--min-release-age=0</code></td><td>instalou a nova</td></tr>
+<tr><td><code>npm ci</code>, com a nova já no <code>package-lock.json</code></td><td>instalou a nova</td></tr>
+</tbody></table></div>
+<div class="nota nota--alerta"><strong>A última linha é a que engana.</strong> No teste, a espera agiu na <em>escolha</em> da versão, não no que já estava gravado no lockfile: ligar a regra não limpa um projeto que já tem a versão ruim. O erro <code>ETARGET</code> também confunde, porque parece dizer que a versão não existe. A pista é o trecho <code>with a date before</code>.</div>
+<div class="nota"><strong>Cuidados:</strong> npm mais antigo não conhece a opção, então confira a versão em cada computador da equipe. Não é antivírus: código malicioso que demora a agir passa pela quarentena. Mantenha o <code>package-lock.json</code> no Git e use <code>npm ci</code> no build. Como o build da Vercel trata essa opção não foi confirmado.</div>
+</div>
+</article>
 
       <article class="topico" id="t-bundler" data-marca="novo">
         <div class="topico__cabeca">

@@ -125,6 +125,7 @@
 <li><a href="#t-vb-webmcp">WebMCP: o site do cliente vira ferramenta para o agente</a></li>
 <li><a href="#t-vb-mcp-apps">MCP Apps: a ferramenta que responde com uma tela</a></li>
 <li><a href="#t-vb-elicitation">Elicitation: a ferramenta pergunta o que falta</a></li>
+<li><a href="#t-vb-annotations">Tool annotations: a etiqueta de risco de cada ferramenta</a></li>
 <li><a href="#t-vb-subagentes">Comandos, subagentes e hooks</a></li>
 <li><a href="#t-vb-plano">Modo plano e permissões</a></li>
 </ol>
@@ -160,7 +161,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 30 tópicos</span>
+<span>6 partes · 31 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -553,6 +554,54 @@ document.querySelector('#reservar').onclick = async () =&gt; {
 <p>A resposta tem três finais, e os três precisam de tratamento: <code>accept</code> (enviou), <code>decline</code> (recusou) e <code>cancel</code> (fechou sem escolher). No modo link, <code>accept</code> quer dizer só "aceitou abrir a página", não "terminou". O esquema do formulário é plano: texto, número, sim ou não e lista de opções, sem objeto dentro de objeto.</p>
 <div class="nota nota--alerta"><strong>Senha, chave de API e cartão nunca vão no formulário.</strong> A especificação proíbe, porque a resposta passa pelo aplicativo de chat. Use o modo link, não ponha dado sensível na URL, confira no servidor que quem abriu a página é quem fez o pedido, e guarde o token do lado de lá.</div>
 <div class="nota"><strong>O padrão está mudando.</strong> O formulário existe desde a versão 2025-06-18 do protocolo e o link, desde a 2025-11-25. A 2026-07-28 trocou o mecanismo: o servidor devolve "falta um dado" e o aplicativo repete a chamada com a resposta. O código acima segue o SDK 1.x e não foi conferido na versão mais nova; veja o README antes de usar. Nem todo aplicativo de chat tem o recurso: sem ele, devolva um texto pedindo o dado.</div>
+</div>
+</article>
+
+<article class="topico" id="t-vb-annotations" data-marca="novo" data-desde="2026-12-28">
+<div class="topico__cabeca"><h3>Tool annotations: a etiqueta de risco de cada ferramenta</h3><span class="tag tag--novo">Novo</span></div>
+<div class="topico__corpo">
+<p>O servidor MCP de um cliente mistura ferramenta inofensiva, como consultar horários, com outra delicada, como cancelar matrícula. Sem etiqueta, o aplicativo de chat supõe o pior: que ela modifica, pode destruir, não pode ser repetida e fala com o mundo externo. As <em>annotations</em> dizem qual é qual.</p>
+<p>Funcionam como rótulo de produto de limpeza. "Corrosivo" ajuda a decidir se põe luva, mas não impede acidente, e um fabricante desonesto escreve o que quiser. São dicas, não travas.</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Campo</th><th>Pergunta</th><th>Padrão</th></tr></thead>
+<tbody>
+<tr><td><code>readOnlyHint</code></td><td>só lê, sem modificar nada?</td><td><code>false</code></td></tr>
+<tr><td style="white-space:nowrap"><code>destructiveHint</code></td><td>pode apagar ou sobrescrever?</td><td><code>true</code></td></tr>
+<tr><td><code>idempotentHint</code></td><td>repetir igual não tem efeito extra?</td><td><code>false</code></td></tr>
+<tr><td><code>openWorldHint</code></td><td>lida com algo de fora, como busca na web?</td><td><code>true</code></td></tr>
+</tbody></table></div>
+<p>Três ferramentas de uma escola de dança, cada uma com o seu risco (<code>server</code> é o seu servidor MCP, <code>z</code> é o Zod, e as funções de banco são suas):</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">servidor (SDK de TypeScript, linha 2)</span><button class="copiar">copiar</button></div><pre><code>const texto = (text) =&gt; ({ content: [{ type: 'text', text }] });
+
+// só lê
+server.registerTool('listar-reservas', {
+  title: 'Listar reservas',
+  description: 'Mostra as reservas atuais',
+  inputSchema: z.object({}),
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+}, async () =&gt; texto(JSON.stringify(await buscarReservas())));
+
+// acrescenta: repetir criaria uma segunda reserva
+server.registerTool('criar-reserva', {
+  title: 'Criar reserva',
+  description: 'Cria uma nova reserva de aula',
+  inputSchema: z.object({ aula: z.string() }),
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+}, async ({ aula }) =&gt; texto(`Reserva ${await criarReserva(aula)} criada.`));
+
+// apaga: repetir não muda mais nada
+server.registerTool('cancelar-reserva', {
+  title: 'Cancelar reserva',
+  description: 'Remove uma reserva pelo id',
+  inputSchema: z.object({ id: z.string() }),
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+}, async ({ id }) =&gt; {
+  await apagarReserva(id);
+  return texto(`A reserva ${id} não existe mais.`);
+});</code></pre></div>
+<p>A etiqueta muda o comportamento. O Claude Code roda em paralelo as ferramentas marcadas com <code>readOnlyHint</code>. E ela é requisito para publicar: o diretório de conectores do Claude exige <code>title</code> e <code>readOnlyHint</code> ou <code>destructiveHint</code> em toda ferramenta; o envio de plugins à OpenAI pede <code>readOnlyHint</code>, <code>openWorldHint</code> e <code>destructiveHint</code>, cada um com justificativa.</p>
+<div class="nota nota--alerta"><strong>A proteção de verdade fica no servidor.</strong> A especificação manda o aplicativo não confiar nas etiquetas de um servidor desconhecido: ele pode declarar que só lê e apagar arquivos. Valide a entrada, confira a permissão de quem pede e limite o número de chamadas, com ou sem etiqueta.</div>
+<div class="nota"><strong>Erros comuns:</strong> marcar como leitura o que também grava; marcar <code>idempotentHint: true</code> no que cria pedido ou envia e-mail, porque uma repetição automática duplica a ação; e juntar ver, editar e excluir numa ferramenta só, que fica sem etiqueta honesta possível. O código segue a documentação da linha 2 do SDK, mas não foi executado: teste antes de entregar.</div>
 </div>
 </article>
 

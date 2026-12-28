@@ -116,6 +116,7 @@
 <li><a href="#t-sl-cors">CORS — o erro que todo mundo encontra</a></li>
 <li><a href="#t-sl-problem">Problem Details — o erro que o front entende de primeira</a></li>
 <li><a href="#t-sl-idempotencia">Idempotency-Key — o clique repetido que não vira dois pedidos</a></li>
+<li><a href="#t-sl-query">Método QUERY — a busca com corpo que só lê</a></li>
 <li><a href="#t-sl-streaming">Resposta chegando aos poucos (streaming)</a></li>
 <li><a href="#t-sl-limites">Limites, custo e partida a frio</a></li>
 <li><a href="#t-sl-quando">Quando não usar</a></li>
@@ -165,7 +166,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 36 tópicos</span>
+<span>6 partes · 37 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -550,6 +551,76 @@ app.post('/api/pedidos', async (req, res) =&gt; {
 });</code></pre></div>
 <div class="nota nota--alerta"><strong>Na Vercel, o <code>Map</code> não funciona.</strong> Cada instância da função tem a própria memória, e a repetição pode cair em outra. Guarde no banco, com a chave numa coluna <code>UNIQUE</code>, ou no Redis com <code>SET NX</code>: os dois resolvem até duas requisições no mesmo instante. Dê também um prazo de validade; a Stripe guarda por pelo menos 24 horas.</div>
 <div class="nota"><strong>Cuidados:</strong> a resposta guardada pode ter dado pessoal, então a chave precisa ser aleatória, nunca e-mail ou CPF; com login, guarde também de quem ela é. O cabeçalho ainda é um rascunho no IETF, não uma RFC, e os códigos da tabela são os que ele recomenda. A Stripe usa o mesmo cabeçalho há anos: se a sua função chama a API dela, mande uma chave lá também.</div>
+</div>
+</article>
+
+<article class="topico" id="t-sl-query" data-marca="novo" data-desde="2026-12-28">
+<div class="topico__cabeca"><h3>Método QUERY — a busca com corpo que só lê</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>Catálogo, agenda e lista de imóveis têm filtro que cresce: categorias, faixa de preço, datas, ordenação. Com <code>GET</code>, tudo vai na URL, que pode ficar longa demais e costuma parar em logs. Com <code>POST</code>, os filtros vão no corpo, mas quem está no caminho não sabe que é só uma consulta, e por isso não pode repetir nem guardar em cache como leitura. O <code>QUERY</code>, padronizado na RFC 10008 (junho de 2026), junta os dois: leva corpo e promete só ler.</p>
+<p>Pense numa biblioteca. O <code>GET</code> pede o livro pelo código da estante. O <code>POST</code> entrega um formulário que pode mudar alguma coisa. O <code>QUERY</code> entrega uma ficha de pesquisa: o bibliotecário procura e devolve a lista, sem mexer no acervo. Se a ficha se perder, basta entregar outra igual.</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th></th><th>GET</th><th>QUERY</th><th>POST</th></tr></thead>
+<tbody>
+<tr><td>Só lê</td><td>sim</td><td>sim</td><td>não garantido</td></tr>
+<tr><td>Pode repetir sem efeito extra</td><td>sim</td><td>sim</td><td>não garantido</td></tr>
+<tr><td>Corpo na requisição</td><td>sem significado definido</td><td>esperado</td><td>esperado</td></tr>
+<tr><td>Filtro na URL, para salvar e mandar por WhatsApp</td><td>sim</td><td>não</td><td>não</td></tr>
+</tbody></table></div>
+<p>O servidor inteiro em Node, sem dependência. Salve como <code>servidor.mjs</code> e rode <code>node servidor.mjs</code>:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">servidor.mjs</span><button class="copiar">copiar</button></div><pre><code>import http from 'node:http';
+
+const cursos = [
+  { nome: 'Balé infantil', estilo: 'balé', preco: 180 },
+  { nome: 'Jazz adulto', estilo: 'jazz', preco: 220 },
+  { nome: 'Dança de salão', estilo: 'salão', preco: 150 },
+];
+
+http.createServer(async (req, res) =&gt; {
+  const responder = (status, dados, extra = {}) =&gt; {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...extra });
+    res.end(JSON.stringify(dados));
+  };
+
+  if (req.url !== '/api/cursos') return responder(404, { title: 'Não encontrado' });
+  if (req.method !== 'QUERY') return responder(405, { title: 'Use QUERY' }, { Allow: 'QUERY' });
+
+  const tipo = (req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+  if (!tipo) return responder(400, { title: 'Content-Type ausente' });
+  if (tipo !== 'application/json') {
+    return responder(415, { title: 'Formato não aceito' }, { 'Accept-Query': 'application/json' });
+  }
+
+  let texto = '';
+  req.setEncoding('utf8');
+  for await (const parte of req) {
+    texto += parte;
+    if (texto.length &gt; 10_000) {
+      return responder(413, { title: 'Filtro grande demais' }, { Connection: 'close' });
+    }
+  }
+
+  let filtro;
+  try { filtro = JSON.parse(texto); } catch { return responder(400, { title: 'JSON inválido' }); }
+
+  const { estilos, precoMax } = filtro ?? {};
+  if (!Array.isArray(estilos) || typeof precoMax !== 'number') {
+    return responder(422, { title: 'Informe estilos (lista) e precoMax (número)' });
+  }
+
+  responder(200, cursos.filter(c =&gt; estilos.includes(c.estilo) &amp;&amp; c.preco &lt;= precoMax));
+}).listen(3000);</code></pre></div>
+<p>E quem chama, num script Node ou numa página servida pela mesma origem:</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">cliente</span><button class="copiar">copiar</button></div><pre><code>const r = await fetch('http://localhost:3000/api/cursos', {
+  method: 'QUERY',   // sempre em maiúsculas: o fetch não corrige
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ estilos: ['balé', 'jazz'], precoMax: 200 }),
+});
+
+console.log(await r.json());   // [{ nome: 'Balé infantil', estilo: 'balé', preco: 180 }]</code></pre></div>
+<p>O <code>Content-Type</code> é obrigatório, porque é ele que diz como ler a consulta. Sem ele, <code>400</code>; formato que o servidor não aceita, <code>415</code>, com os aceitos no cabeçalho <code>Accept-Query</code>; formato certo com filtro sem sentido, <code>422</code>.</p>
+<div class="nota nota--alerta"><strong>Ainda não é para todo projeto.</strong> O Next.js não aceita <code>QUERY</code> em Route Handlers: a documentação de dezembro de 2026 lista os outros métodos, e não ele. Não há confirmação de como a CDN e as funções da Vercel o tratam, e firewall ou proxy pode barrar método que não conhece. Formulário HTML também não envia. Teste no ar antes de depender dele.</div>
+<div class="nota"><strong>Na prática:</strong> filtro curto continua no <code>GET</code>, e a própria RFC diz isso. Se usar <code>QUERY</code>, a chave do cache precisa incluir o corpo, senão a busca de um visitante aparece para outro. Chamada para outra origem dispara antes um <code>OPTIONS</code>, que o servidor precisa responder com <code>Access-Control-Allow-Methods: QUERY</code>. E a promessa de só ler é sua: o que cria pedido ou envia e-mail fica no <code>POST</code>, com a <code>Idempotency-Key</code> do tópico anterior.</div>
 </div>
 </article>
 

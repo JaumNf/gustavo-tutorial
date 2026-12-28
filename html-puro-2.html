@@ -105,6 +105,7 @@
 <ol>
 <li><a href="#t-dialog"><code>&lt;dialog&gt;</code> — modal nativo</a></li>
 <li><a href="#t-details"><code>&lt;details&gt;</code> — acordeão de graça</a></li>
+<li><a href="#t-until-found"><code>hidden="until-found"</code> — o texto recolhido que o Ctrl+F encontra</a></li>
 <li><a href="#t-picture"><code>&lt;picture&gt;</code> e <code>srcset</code> — imagem responsiva de verdade</a></li>
 <li><a href="#t-popover">Popover API</a></li>
 <li><a href="#t-invoker"><code>command</code> e <code>commandfor</code> — o botão que abre e fecha sem JavaScript</a></li>
@@ -160,7 +161,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 31 tópicos · parte 2 de 2</span>
+<span>6 partes · 32 tópicos · parte 2 de 2</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -272,6 +273,53 @@ details[open] summary::after { transform: rotate(45deg); }</code></pre>
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-until-found" data-marca="novo" data-desde="2026-12-28">
+<div class="topico__cabeca"><h3><code>hidden="until-found"</code> — o texto recolhido que o Ctrl+F encontra</h3><span class="tag tag--novo">Novo</span><span class="tag tag--html">HTML</span></div>
+<div class="topico__corpo">
+<p>Abas, sanfonas e "ver mais" escondem valores, regras e horários. Com <code>display: none</code>, quem aperta <kbd>Ctrl</kbd>+<kbd>F</kbd> e digita "reposição" recebe zero resultados, com a resposta ali na página. E o link <code>site.com/curso#regras</code>, mandado pelo WhatsApp, não abre a seção. Com <code>hidden="until-found"</code>, o navegador encontra o trecho e abre o painel sozinho.</p>
+<p>Pense numa gaveta. Com <code>display: none</code>, ela está trancada e sem etiqueta. Com <code>until-found</code>, está fechada, mas o navegador sabe o que há dentro e abre se alguém procurar.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div><pre><code>&lt;style&gt;
+  /* borda e respiro na div de dentro, nunca no elemento com hidden */
+  .painel &gt; div { padding: 1rem; border: 1px solid #ccc; }
+  button[aria-expanded="true"] { font-weight: bold; }
+&lt;/style&gt;
+
+&lt;button type="button" aria-expanded="true" aria-controls="horarios"&gt;Horários&lt;/button&gt;
+&lt;button type="button" aria-expanded="false" aria-controls="valores"&gt;Valores&lt;/button&gt;
+&lt;button type="button" aria-expanded="false" aria-controls="regras"&gt;Regras&lt;/button&gt;
+
+&lt;section class="painel" id="horarios"&gt;&lt;div&gt;Aulas de segunda a sexta, às 19h.&lt;/div&gt;&lt;/section&gt;
+&lt;section class="painel" id="valores" hidden="until-found"&gt;&lt;div&gt;Mensalidade com desconto para irmãos.&lt;/div&gt;&lt;/section&gt;
+&lt;section class="painel" id="regras" hidden="until-found"&gt;&lt;div&gt;Reposição em até 30 dias.&lt;/div&gt;&lt;/section&gt;</code></pre></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div><pre><code>const botoes = document.querySelectorAll('button[aria-controls]');
+
+// marca o botão ativo e fecha os outros painéis
+function marcar(id) {
+  for (const botao of botoes) {
+    const alvo = botao.getAttribute('aria-controls');
+    botao.setAttribute('aria-expanded', String(alvo === id));
+    if (alvo !== id) document.getElementById(alvo).setAttribute('hidden', 'until-found');
+  }
+}
+
+// clique: nós abrimos
+for (const botao of botoes) {
+  botao.addEventListener('click', () =&gt; {
+    const id = botao.getAttribute('aria-controls');
+    marcar(id);
+    document.getElementById(id).removeAttribute('hidden');
+  });
+}
+
+// Ctrl+F ou link com #: o navegador abre, nós só atualizamos os botões
+document.addEventListener('beforematch', (e) =&gt; marcar(e.target.id));</code></pre></div>
+<p>Na hora de abrir, o navegador dispara o evento <code>beforematch</code>, tira o <code>hidden</code> e rola até o trecho. O evento sobe pela página, então um ouvinte só no <code>document</code> atende todos os painéis. Ele existe para você atualizar o que o navegador não conhece, como o botão ativo.</p>
+<div class="nota"><strong>Antes, veja se o <code>&lt;details&gt;</code> resolve.</strong> Numa FAQ, ele já abre sozinho na busca e dispensa JavaScript. Deixe o <code>until-found</code> para abas, "ver mais" e layout em que o botão fica longe do conteúdo.</div>
+<div class="nota nota--alerta"><strong>Três jeitos de quebrar sem perceber.</strong> Um <code>[hidden] { display: none !important }</code>, comum em reset de CSS, desliga o recurso. <code>painel.hidden = true</code> grava o <code>hidden</code> comum, e o painel deixa de ser encontrado: feche com <code>setAttribute('hidden', 'until-found')</code>. E borda ou padding no próprio elemento continuam na tela com ele fechado; por isso a <code>div</code> de dentro.</div>
+<div class="nota"><strong>Suporte (MDN, 17 dez 2026):</strong> Chrome e Edge desde a 102, Firefox completo desde a 148. O Safari, desde a 26.2, abre o painel, mas não rola direito até o texto. Onde não há suporte, vale como <code>hidden</code> comum e o botão continua funcionando. E não é segredo: o texto está no HTML, então nada de dado pessoal ou preço restrito ali.</div>
+</div>
+</article>
 
       <article class="topico" id="t-picture" data-marca="novo">
         <div class="topico__cabeca">
