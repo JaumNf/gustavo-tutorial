@@ -176,6 +176,7 @@
 <li><a href="#t-aninhamento">Aninhamento nativo e <code>@layer</code></a></li>
 <li><a href="#t-scope"><code>@scope</code> — limitar onde uma regra vale</a></li>
 <li><a href="#t-cores">Cores modernas: <code>oklch()</code> e <code>color-mix()</code></a></li>
+<li><a href="#t-contrast-color"><code>contrast-color()</code> — texto preto ou branco conforme o fundo</a></li>
 <li><a href="#t-field-sizing"><code>field-sizing: content</code> — a textarea que cresce com o texto</a></li>
 <li><a href="#t-text-box"><code>text-box</code> — cortar o respiro que a fonte traz</a></li>
 <li><a href="#t-base-select"><code>appearance: base-select</code> — o <code>&lt;select&gt;</code> com a cara do cliente</a></li>
@@ -198,7 +199,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 69 tópicos · parte 1 de 2</span>
+<span>6 partes · 70 tópicos · parte 1 de 2</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -2742,6 +2743,38 @@ body:has(.menu-painel.is-aberto) {
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-contrast-color" data-marca="novo" data-desde="2026-12-31">
+<div class="topico__cabeca"><h3><code>contrast-color()</code> — texto preto ou branco conforme o fundo</h3><span class="tag tag--novo">Novo</span><span class="tag tag--css">CSS</span></div>
+<div class="topico__corpo">
+<p>Cada cliente tem uma cor de marca, e o texto do botão precisa ser legível sobre ela. Isso costuma virar um par de variáveis, <code>--marca</code> e <code>--texto-sobre-marca</code>, que alguém precisa lembrar de trocar junto. Com <code>contrast-color()</code> você define só o fundo, e o navegador devolve preto ou branco, o que tiver mais contraste.</p>
+<p>Pense em alguém com duas canetas, uma preta e uma branca. Você mostra o papel e a pessoa escolhe a que aparece mais. Ela não tem outras canetas e não avisa se as duas ficarem ruins.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="css">css</span><button class="copiar">copiar</button></div><pre><code>.botao {
+  --marca: #1b1f3a;
+
+  background: var(--marca);
+  color: #fff;   /* para navegador sem suporte */
+}
+
+@supports (color: contrast-color(red)) {
+  .botao { color: contrast-color(var(--marca)); }
+}</code></pre></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div><pre><code>&lt;a class="botao" href="#"&gt;Agendar&lt;/a&gt;                          &lt;!-- texto branco --&gt;
+&lt;a class="botao" href="#" style="--marca: #fde68a"&gt;Agendar&lt;/a&gt;  &lt;!-- texto preto --&gt;</code></pre></div>
+<p>O <code>@supports</code> não é enfeite: como a declaração usa <code>var()</code>, sem ele um navegador antigo não aproveitaria o <code>color: #fff</code> da linha de cima. E a função não enxerga o fundo do elemento, só a cor que você passou. Use a mesma variável nos dois lugares.</p>
+<p>O que ela devolveu no Chrome 156, com o contraste calculado pela fórmula do WCAG 2:</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Fundo</th><th>Com branco</th><th>Com preto</th><th>Escolha</th></tr></thead>
+<tbody>
+<tr><td><code>#1b1f3a</code></td><td>16,11</td><td>1,30</td><td>branco</td></tr>
+<tr><td><code>#fde68a</code></td><td>1,25</td><td>16,86</td><td>preto</td></tr>
+<tr><td><code>#c2410c</code></td><td>5,18</td><td>4,06</td><td>branco</td></tr>
+<tr><td><code>#2277d3</code></td><td>4,52</td><td>4,65</td><td>preto</td></tr>
+</tbody></table></div>
+<div class="nota nota--alerta"><strong>Mais contraste não é contraste suficiente.</strong> O perigo está nos tons médios. No azul <code>#2277d3</code>, a escolha é quase um empate: a conta aponta o preto, e o MDN usa essa cor como exemplo de texto pequeno difícil de ler. Prefira fundo bem claro ou bem escuro, e continue <a href="qualidade.html#t-a11y-contraste">medindo o contraste</a>.</div>
+<div class="nota"><strong>Cuidados:</strong> só aceita uma cor, então degradê e foto ficam de fora. Não passe cor com transparência: no teste, <code>transparent</code> devolveu branco mesmo sobre página clara. Tutorial antigo mostra <code>color-contrast()</code>, versão experimental com outra sintaxe. Suporte: Chrome 147, Firefox 146 e Safari 26 em diante, Baseline desde abril de 2026; mantenha a cor de reserva.</div>
+</div>
+</article>
 
 <article class="topico" id="t-field-sizing" data-marca="novo" data-desde="2026-12-07">
   <div class="topico__cabeca">

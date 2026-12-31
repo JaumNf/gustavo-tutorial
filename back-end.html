@@ -135,6 +135,7 @@
 <li><a href="#t-au-naofaca">Por que não escrever login na mão</a></li>
 <li><a href="#t-au-provedores">Os provedores prontos</a></li>
 <li><a href="#t-au-sessao">Sessão, token e o que fica onde</a></li>
+<li><a href="#t-au-csrf"><code>Sec-Fetch-Site</code> — barrar o pedido forjado (CSRF) sem token</a></li>
 <li><a href="#t-au-passkey">Passkey sem pedir — a senha que se aposenta sozinha</a></li>
 <li><a href="#t-au-pede">O que realmente pede login — e o que não pede</a></li>
 <li><a href="#t-au-pagamento">Pagamento: nunca reinvente</a></li>
@@ -166,7 +167,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 37 tópicos</span>
+<span>6 partes · 38 tópicos</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -885,6 +886,46 @@ export default async function handler(req, res) {
   'Max-Age=604800' // 7 dias
 ].join('; '));</code></pre></div>
 <div class="nota"><strong>E o erro conceitual mais comum:</strong> esconder um botão no front-end não é proteger nada. A verificação tem que estar na função que devolve o dado. Se o endereço <code>/api/pedidos</code> devolve a lista para quem chamar, não importa que a tela de login exista — basta abrir o endereço direto.</div>
+</div>
+</article>
+
+<article class="topico" id="t-au-csrf" data-marca="novo" data-desde="2026-12-31">
+<div class="topico__cabeca"><h3><code>Sec-Fetch-Site</code> — barrar o pedido forjado (CSRF) sem token</h3><span class="tag tag--novo">Novo</span><span class="tag tag--js">JS</span></div>
+<div class="topico__corpo">
+<p>O cookie de sessão vai sozinho em cada requisição, e é daí que vem o CSRF: uma página maliciosa faz o navegador da vítima enviar um pedido ao seu site, o cookie pode ir junto e o servidor acha que foi o cliente quem pediu. Numa área do aluno, isso vira troca de e-mail ou cancelamento de matrícula. A defesa clássica é um token secreto em cada formulário. O <code>Sec-Fetch-Site</code> resolve em poucas linhas no servidor, sem mexer no formulário.</p>
+<p>Pense no porteiro que recebe encomendas com carimbo de origem. Quem carimba é o correio (o navegador), não o remetente (a página): o JavaScript não consegue alterar um cabeçalho que começa com <code>Sec-</code>. Para um pedido que chega a <code>https://www.cliente.com.br</code>:</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Valor</th><th>Quem iniciou</th><th>Em ação que altera dado</th></tr></thead>
+<tbody>
+<tr><td><code>same-origin</code></td><td>O próprio site</td><td>Aceitar</td></tr>
+<tr><td><code>same-site</code></td><td>Um irmão, como <code>blog.cliente.com.br</code></td><td>Recusar, salvo se você confia em todos os subdomínios</td></tr>
+<tr><td><code>cross-site</code></td><td>Outro site</td><td>Recusar</td></tr>
+<tr><td><code>none</code></td><td>A pessoa, direto: digitou o endereço, abriu um favorito</td><td>Aceitar</td></tr>
+</tbody></table></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">rota com Request e Response</span><button class="copiar">copiar</button></div><pre><code>const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const MINHA_ORIGEM = 'https://www.cliente.com.br';
+
+function pedidoConfiavel(req) {
+  if (METODOS_SEGUROS.has(req.method)) return true;
+
+  const site = req.headers.get('sec-fetch-site');
+  if (site) return site === 'same-origin' || site === 'none';
+
+  // navegador antigo: sem Sec-Fetch-Site, confere o Origin
+  return req.headers.get('origin') === MINHA_ORIGEM;
+}
+
+export async function POST(req) {
+  if (!pedidoConfiavel(req)) {
+    return Response.json({ erro: 'Origem não permitida' }, { status: 403 });
+  }
+  // aqui continuam a checagem de login e a validação dos dados
+  return Response.json({ ok: true });
+}</code></pre></div>
+<p>O <code>GET</code> fica livre, senão ninguém chegaria ao site por um link do Google ou do Instagram. Em troca, nunca altere dado por <code>GET</code>: um link como <code>/excluir?id=5</code> passa por essa regra.</p>
+<div class="nota nota--alerta"><strong>O plano B é obrigatório.</strong> A OWASP aceita essa defesa desde que o servidor confira <code>Origin</code> (ou <code>Referer</code>) quando o cabeçalho faltar, e recuse se nenhum comprovar a origem. Compare com igualdade, nunca com <code>startsWith</code>: <code>https://www.cliente.com.br.golpe.com</code> passaria.</div>
+<div class="nota"><strong>O que ela não faz:</strong> não substitui login, porque fora do navegador qualquer programa inventa o cabeçalho. Também não protege de <a href="html-puro-2.html#t-xss">XSS</a>, porque o script injetado já roda dentro do seu site. Mantenha o <code>SameSite</code> no cookie como segunda camada, e veja antes se o framework já traz proteção pronta.</div>
+<div class="nota"><strong>Na prática:</strong> webhook de pagamento vem de um servidor e em geral chega sem esses cabeçalhos; deixe a rota fora da regra e valide a assinatura do provedor. Em site no ar, comece só registrando no log o que seria bloqueado, e ative o <code>403</code> depois de ver os falsos positivos. O cabeçalho só vai para endereço <code>https</code> ou <code>localhost</code>, e está no Chrome 76, Edge 79, Firefox 90 e Safari 16.4 em diante. A função foi testada num servidor Node local, com formulário real no Chromium: o do próprio site recebeu <code>200</code>, o de outra origem, <code>403</code>. Não foi testada num projeto Next.js.</div>
 </div>
 </article>
 

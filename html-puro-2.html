@@ -104,6 +104,7 @@
 <a class="sumario__parte" href="#s7">7 · HTML que resolve sem JavaScript</a>
 <ol>
 <li><a href="#t-dialog"><code>&lt;dialog&gt;</code> — modal nativo</a></li>
+<li><a href="#t-closedby"><code>closedby</code> — o modal que fecha ao clicar fora</a></li>
 <li><a href="#t-details"><code>&lt;details&gt;</code> — acordeão de graça</a></li>
 <li><a href="#t-until-found"><code>hidden="until-found"</code> — o texto recolhido que o Ctrl+F encontra</a></li>
 <li><a href="#t-picture"><code>&lt;picture&gt;</code> e <code>srcset</code> — imagem responsiva de verdade</a></li>
@@ -161,7 +162,7 @@
 <div class="legenda">
 <span><span class="tag tag--revisao">Revisão</span> já conversamos sobre isso</span>
 <span><span class="tag tag--novo">Novo</span> ainda não vimos</span>
-<span>6 partes · 32 tópicos · parte 2 de 2</span>
+<span>6 partes · 33 tópicos · parte 2 de 2</span>
 </div>
 <div class="abertura__filtro"><span class="abertura__filtro-rot" aria-hidden="true">Mostrar</span>
 <div class="filtros" role="group" aria-label="Filtrar tópicos">
@@ -224,6 +225,55 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }</code></pre>
           </div>
         </div>
       </article>
+
+<article class="topico" id="t-closedby" data-marca="novo" data-desde="2026-12-31">
+<div class="topico__cabeca"><h3><code>closedby</code> — o modal que fecha ao clicar fora</h3><span class="tag tag--novo">Novo</span><span class="tag tag--html">HTML</span></div>
+<div class="topico__corpo">
+<p>No tópico anterior, fechar o <code>&lt;dialog&gt;</code> ao clicar no fundo pediu um trecho de JavaScript. O atributo <code>closedby</code> faz isso no HTML. E resolve o caso contrário: a confirmação importante que não pode sumir com um clique sem querer.</p>
+<p>Pense na porta de uma loja. O atributo diz quem pode fechá-la:</p>
+<div class="tabela-caixa"><table>
+<thead><tr><th>Valor</th><th>Clicar fora</th><th>Esc ou gesto de voltar</th><th>Use em</th></tr></thead>
+<tbody>
+<tr><td><code>any</code></td><td>fecha</td><td>fecha</td><td>Galeria, horários, detalhe de serviço</td></tr>
+<tr><td><code>closerequest</code></td><td>não</td><td>fecha</td><td>Formulário longo</td></tr>
+<tr><td><code>none</code></td><td>não</td><td>não</td><td>Escolha obrigatória</td></tr>
+</tbody></table></div>
+<p>O botão que você criou fecha nos três casos. Sem o atributo, o diálogo aberto com <code>showModal()</code> age como <code>closerequest</code>, e o aberto com <code>show()</code>, como <code>none</code>.</p>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="html">html</span><button class="copiar">copiar</button></div><pre><code>&lt;button id="abrir-horarios"&gt;Ver horários&lt;/button&gt;
+
+&lt;dialog id="horarios" closedby="any" aria-labelledby="titulo-horarios"&gt;
+  &lt;div class="miolo"&gt;
+    &lt;h2 id="titulo-horarios"&gt;Horários&lt;/h2&gt;
+    &lt;p&gt;Segunda a sexta, das 9h às 18h.&lt;/p&gt;
+    &lt;form method="dialog"&gt;
+      &lt;button autofocus&gt;Fechar&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/dialog&gt;
+
+&lt;style&gt;
+  /* o respiro fica no .miolo, não no dialog: o plano B depende disso */
+  dialog { border: 0; padding: 0; }
+  .miolo { padding: 24px; }
+  dialog::backdrop { background: rgb(0 0 0 / .5); }
+&lt;/style&gt;</code></pre></div>
+<div class="bloco-codigo"><div class="bloco-codigo__barra"><span class="bloco-codigo__ling" data-l="js">javascript</span><button class="copiar">copiar</button></div><pre><code>const modal = document.querySelector('#horarios');
+
+document.querySelector('#abrir-horarios')
+  .addEventListener('click', () =&gt; modal.showModal());
+
+// plano B, só para navegador sem closedby
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  modal.addEventListener('click', (e) =&gt; {
+    // clique no fundo escuro chega com o próprio dialog como alvo
+    if (e.target === modal) modal.close();
+  });
+}</code></pre></div>
+<p>Ao clicar fora, o diálogo dispara <code>cancel</code> e depois <code>close</code>. Um <code>preventDefault()</code> no <code>cancel</code> o mantém aberto, e é ali que entra o aviso "você tem dados não salvos". Só não conte com isso para prender alguém: no Esc, uma segunda tentativa seguida pode fechar mesmo assim.</p>
+<div class="nota nota--alerta"><strong>O botão de fechar continua obrigatório.</strong> Nem todo mundo descobre que pode clicar fora, e quem usa teclado ou leitor de tela precisa de um caminho claro. Com <code>none</code>, sem botão, a pessoa fica presa.</div>
+<div class="nota"><strong>Suporte:</strong> Chrome e Edge desde a 134, Firefox desde a 141 e Safari desde a 27.3, que saiu em 14 de dezembro de 2026. Ainda há muito iPhone sem essa versão; nele, sem o plano B, o modal só não fecha ao clicar fora, e o botão segue funcionando. O nativo tem uma vantagem: pela especificação, o clique precisa começar e terminar fora, então quem seleciona um texto e solta o mouse no fundo não perde a janela.</div>
+</div>
+</article>
 
       <article class="topico" id="t-details" data-marca="novo">
         <div class="topico__cabeca">
